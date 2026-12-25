@@ -1,5 +1,5 @@
 resource "azurerm_resource_group" "main" {
-  name     = "rg-demo"
+  name     = "rg-demo-app"
   location = "japaneast"
 }
 
