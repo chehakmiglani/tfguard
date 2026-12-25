@@ -1,0 +1,51 @@
+resource "azurerm_resource_group" "main" {
+  name     = "rg-demo"
+  location = "japaneast"
+}
+
+variable "db_password" {
+  type    = string
+  default = "Example-Passw0rd-2"
+}
+
+variable "log_level" {
+  type    = string
+  default = "info"
+}
+
+locals {
+  api_token = "example-token-0123456789"
+}
+
+resource "azurerm_mssql_server" "main" {
+  name                          = "sql-demo-20261225"
+  resource_group_name           = azurerm_resource_group.main.name
+  location                      = azurerm_resource_group.main.location
+  version                       = "12.0"
+  administrator_login           = "sqladmin"
+  administrator_login_password  = var.db_password
+  public_network_access_enabled = false
+}
+
+resource "azurerm_service_plan" "main" {
+  name                = "plan-demo"
+  resource_group_name = azurerm_resource_group.main.name
+  location            = azurerm_resource_group.main.location
+  os_type             = "Linux"
+  sku_name            = "B1"
+}
+
+resource "azurerm_linux_web_app" "main" {
+  name                = "app-demo-20261225"
+  resource_group_name = azurerm_resource_group.main.name
+  location            = azurerm_resource_group.main.location
+  service_plan_id     = azurerm_service_plan.main.id
+
+  site_config {}
+
+  app_settings = {
+    LOG_LEVEL      = var.log_level
+    PAYMENT_SECRET = "example-secret-abcdef"
+    API_TOKEN      = local.api_token
+  }
+}

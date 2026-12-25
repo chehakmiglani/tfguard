@@ -1,0 +1,31 @@
+{
+  "unsafe/01_public_blob": [["storage_public", "azurerm_storage_container.exports"]],
+  "unsafe/02_public_container_for_each": [["storage_public", "azurerm_storage_container.data[\"invoices\"]"]],
+  "unsafe/03_ssh_open_public_vm": [["ssh_open", "azurerm_network_security_group.main"]],
+  "unsafe/04_ssh_hidden_in_range": [["ssh_open", "azurerm_network_security_rule.ops"]],
+  "unsafe/05_sql_open_to_internet": [["database_public", "azurerm_mssql_firewall_rule.all"]],
+  "unsafe/06_postgres_open_with_password": [
+    ["database_public", "azurerm_postgresql_flexible_server_firewall_rule.all"],
+    ["secret_in_code", "azurerm_postgresql_flexible_server.main"]
+  ],
+  "unsafe/07_subscription_owner": [
+    ["broad_permissions", "azurerm_role_assignment.ci"],
+    ["broad_permissions", "azurerm_role_definition.ops"],
+    ["storage_public", "azurerm_storage_account.logs"]
+  ],
+  "unsafe/08_secrets_in_code": [
+    ["secret_in_code", "var.db_password"],
+    ["secret_in_code", "local.api_token"],
+    ["secret_in_code", "azurerm_linux_web_app.main"]
+  ],
+  "unsafe/09_public_db_with_owner": [
+    ["database_public", "azurerm_mssql_firewall_rule.all"],
+    ["broad_permissions", "azurerm_role_assignment.ci"]
+  ],
+  "unsafe/10_vm_takeover_chain": [
+    ["ssh_open", "azurerm_network_security_group.main"],
+    ["secret_in_code", "azurerm_linux_virtual_machine.main"],
+    ["broad_permissions", "azurerm_role_assignment.vm"],
+    ["storage_public", "module.files.azurerm_storage_container.main"]
+  ]
+}

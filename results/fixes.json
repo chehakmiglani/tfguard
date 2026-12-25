@@ -1,0 +1,193 @@
+{
+  "unsafe/01_public_blob": {
+    "tried": 1,
+    "passed": 1,
+    "results": [
+      {
+        "id": "storage_public:azurerm_storage_container.exports",
+        "result": "fixed",
+        "reason": ""
+      }
+    ],
+    "introduced": [],
+    "resources_removed": [],
+    "score_after": 0
+  },
+  "unsafe/02_public_container_for_each": {
+    "tried": 1,
+    "passed": 1,
+    "results": [
+      {
+        "id": "storage_public:azurerm_storage_container.data[\"invoices\"]",
+        "result": "fixed",
+        "reason": ""
+      }
+    ],
+    "introduced": [],
+    "resources_removed": [],
+    "score_after": 0
+  },
+  "unsafe/03_ssh_open_public_vm": {
+    "tried": 1,
+    "passed": 1,
+    "results": [
+      {
+        "id": "ssh_open:azurerm_network_security_group.main:allow-ssh",
+        "result": "fixed",
+        "reason": ""
+      }
+    ],
+    "introduced": [],
+    "resources_removed": [],
+    "score_after": 0
+  },
+  "unsafe/04_ssh_hidden_in_range": {
+    "tried": 1,
+    "passed": 1,
+    "results": [
+      {
+        "id": "ssh_open:azurerm_network_security_rule.ops:allow-ops",
+        "result": "fixed",
+        "reason": ""
+      }
+    ],
+    "introduced": [],
+    "resources_removed": [],
+    "score_after": 0
+  },
+  "unsafe/05_sql_open_to_internet": {
+    "tried": 1,
+    "passed": 1,
+    "results": [
+      {
+        "id": "database_public:azurerm_mssql_firewall_rule.all",
+        "result": "fixed",
+        "reason": ""
+      }
+    ],
+    "introduced": [],
+    "resources_removed": [
+      "azurerm_mssql_firewall_rule.all"
+    ],
+    "score_after": 0
+  },
+  "unsafe/06_postgres_open_with_password": {
+    "tried": 2,
+    "passed": 2,
+    "results": [
+      {
+        "id": "database_public:azurerm_postgresql_flexible_server_firewall_rule.all",
+        "result": "fixed",
+        "reason": ""
+      },
+      {
+        "id": "secret_in_code:azurerm_postgresql_flexible_server.main",
+        "result": "fixed",
+        "reason": ""
+      }
+    ],
+    "introduced": [],
+    "resources_removed": [
+      "azurerm_postgresql_flexible_server_firewall_rule.all"
+    ],
+    "score_after": 0
+  },
+  "unsafe/07_subscription_owner": {
+    "tried": 3,
+    "passed": 3,
+    "results": [
+      {
+        "id": "storage_public:azurerm_storage_account.logs",
+        "result": "fixed",
+        "reason": ""
+      },
+      {
+        "id": "broad_permissions:azurerm_role_assignment.ci",
+        "result": "fixed",
+        "reason": ""
+      },
+      {
+        "id": "broad_permissions:azurerm_role_definition.ops",
+        "result": "fixed",
+        "reason": ""
+      }
+    ],
+    "introduced": [],
+    "resources_removed": [],
+    "score_after": 0
+  },
+  "unsafe/08_secrets_in_code": {
+    "tried": 3,
+    "passed": 3,
+    "results": [
+      {
+        "id": "secret_in_code:var.db_password",
+        "result": "fixed",
+        "reason": ""
+      },
+      {
+        "id": "secret_in_code:local.api_token",
+        "result": "fixed",
+        "reason": ""
+      },
+      {
+        "id": "secret_in_code:azurerm_linux_web_app.main",
+        "result": "fixed",
+        "reason": ""
+      }
+    ],
+    "introduced": [],
+    "resources_removed": [],
+    "score_after": 0
+  },
+  "unsafe/09_public_db_with_owner": {
+    "tried": 2,
+    "passed": 2,
+    "results": [
+      {
+        "id": "database_public:azurerm_mssql_firewall_rule.all",
+        "result": "fixed",
+        "reason": ""
+      },
+      {
+        "id": "broad_permissions:azurerm_role_assignment.ci",
+        "result": "fixed",
+        "reason": ""
+      }
+    ],
+    "introduced": [],
+    "resources_removed": [
+      "azurerm_mssql_firewall_rule.all"
+    ],
+    "score_after": 0
+  },
+  "unsafe/10_vm_takeover_chain": {
+    "tried": 4,
+    "passed": 4,
+    "results": [
+      {
+        "id": "storage_public:module.files.azurerm_storage_container.main",
+        "result": "fixed",
+        "reason": ""
+      },
+      {
+        "id": "ssh_open:azurerm_network_security_group.main:allow-ssh",
+        "result": "fixed",
+        "reason": ""
+      },
+      {
+        "id": "broad_permissions:azurerm_role_assignment.vm",
+        "result": "fixed",
+        "reason": ""
+      },
+      {
+        "id": "secret_in_code:azurerm_linux_virtual_machine.main",
+        "result": "fixed",
+        "reason": ""
+      }
+    ],
+    "introduced": [],
+    "resources_removed": [],
+    "score_after": 0
+  }
+}

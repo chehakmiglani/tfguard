@@ -1,0 +1,288 @@
+{
+ "format_version": "1.2",
+ "terraform_version": "1.17.3",
+ "planned_values": {
+  "root_module": {
+   "resources": [
+    {
+     "address": "azurerm_mssql_firewall_rule.office",
+     "mode": "managed",
+     "type": "azurerm_mssql_firewall_rule",
+     "name": "office",
+     "provider_name": "registry.terraform.io/hashicorp/azurerm",
+     "schema_version": 0,
+     "values": {
+      "end_ip_address": "203.0.113.20",
+      "name": "office",
+      "start_ip_address": "203.0.113.10",
+      "timeouts": null
+     },
+     "sensitive_values": {}
+    },
+    {
+     "address": "azurerm_mssql_server.main",
+     "mode": "managed",
+     "type": "azurerm_mssql_server",
+     "name": "main",
+     "provider_name": "registry.terraform.io/hashicorp/azurerm",
+     "schema_version": 0,
+     "values": {
+      "administrator_login": "sqladmin",
+      "administrator_login_password": "Offline-Dummy-1",
+      "administrator_login_password_wo": null,
+      "administrator_login_password_wo_version": null,
+      "azuread_administrator": [],
+      "connection_policy": "Default",
+      "express_vulnerability_assessment_enabled": false,
+      "identity": [],
+      "location": "japaneast",
+      "minimum_tls_version": "1.2",
+      "name": "sql-demo-20261225",
+      "outbound_network_restriction_enabled": false,
+      "public_network_access_enabled": true,
+      "resource_group_name": "rg-demo",
+      "tags": null,
+      "timeouts": null,
+      "transparent_data_encryption_key_vault_key_id": null,
+      "version": "12.0"
+     },
+     "sensitive_values": {
+      "administrator_login_password": true,
+      "administrator_login_password_wo": true,
+      "azuread_administrator": [],
+      "identity": [],
+      "restorable_dropped_database_ids": []
+     },
+     "identity_schema_version": 0,
+     "identity": {
+      "name": null,
+      "resource_group_name": null,
+      "subscription_id": null
+     }
+    },
+    {
+     "address": "azurerm_resource_group.main",
+     "mode": "managed",
+     "type": "azurerm_resource_group",
+     "name": "main",
+     "provider_name": "registry.terraform.io/hashicorp/azurerm",
+     "schema_version": 0,
+     "values": {
+      "location": "japaneast",
+      "managed_by": null,
+      "name": "rg-demo",
+      "tags": null,
+      "timeouts": null
+     },
+     "sensitive_values": {}
+    }
+   ]
+  }
+ },
+ "resource_changes": [
+  {
+   "address": "azurerm_mssql_firewall_rule.office",
+   "mode": "managed",
+   "type": "azurerm_mssql_firewall_rule",
+   "name": "office",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "end_ip_address": "203.0.113.20",
+     "name": "office",
+     "start_ip_address": "203.0.113.10",
+     "timeouts": null
+    },
+    "after_unknown": {
+     "id": true,
+     "server_id": true
+    },
+    "before_sensitive": false,
+    "after_sensitive": {}
+   }
+  },
+  {
+   "address": "azurerm_mssql_server.main",
+   "mode": "managed",
+   "type": "azurerm_mssql_server",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "administrator_login": "sqladmin",
+     "administrator_login_password": "Offline-Dummy-1",
+     "administrator_login_password_wo": null,
+     "administrator_login_password_wo_version": null,
+     "azuread_administrator": [],
+     "connection_policy": "Default",
+     "express_vulnerability_assessment_enabled": false,
+     "identity": [],
+     "location": "japaneast",
+     "minimum_tls_version": "1.2",
+     "name": "sql-demo-20261225",
+     "outbound_network_restriction_enabled": false,
+     "public_network_access_enabled": true,
+     "resource_group_name": "rg-demo",
+     "tags": null,
+     "timeouts": null,
+     "transparent_data_encryption_key_vault_key_id": null,
+     "version": "12.0"
+    },
+    "after_unknown": {
+     "azuread_administrator": [],
+     "fully_qualified_domain_name": true,
+     "id": true,
+     "identity": [],
+     "primary_user_assigned_identity_id": true,
+     "restorable_dropped_database_ids": true
+    },
+    "before_sensitive": false,
+    "after_sensitive": {
+     "administrator_login_password": true,
+     "administrator_login_password_wo": true,
+     "azuread_administrator": [],
+     "identity": [],
+     "restorable_dropped_database_ids": []
+    },
+    "after_identity": {
+     "name": null,
+     "resource_group_name": null,
+     "subscription_id": null
+    }
+   }
+  },
+  {
+   "address": "azurerm_resource_group.main",
+   "mode": "managed",
+   "type": "azurerm_resource_group",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "location": "japaneast",
+     "managed_by": null,
+     "name": "rg-demo",
+     "tags": null,
+     "timeouts": null
+    },
+    "after_unknown": {
+     "id": true
+    },
+    "before_sensitive": false,
+    "after_sensitive": {}
+   }
+  }
+ ],
+ "configuration": {
+  "provider_config": {
+   "azurerm": {
+    "name": "azurerm",
+    "full_name": "registry.terraform.io/hashicorp/azurerm",
+    "version_constraint": "~> 4.0",
+    "expressions": {
+     "features": [
+      {}
+     ]
+    }
+   }
+  },
+  "root_module": {
+   "resources": [
+    {
+     "address": "azurerm_mssql_firewall_rule.office",
+     "mode": "managed",
+     "type": "azurerm_mssql_firewall_rule",
+     "name": "office",
+     "provider_config_key": "azurerm",
+     "expressions": {
+      "end_ip_address": {
+       "constant_value": "203.0.113.20"
+      },
+      "name": {
+       "constant_value": "office"
+      },
+      "server_id": {
+       "references": [
+        "azurerm_mssql_server.main.id",
+        "azurerm_mssql_server.main"
+       ]
+      },
+      "start_ip_address": {
+       "constant_value": "203.0.113.10"
+      }
+     },
+     "schema_version": 0
+    },
+    {
+     "address": "azurerm_mssql_server.main",
+     "mode": "managed",
+     "type": "azurerm_mssql_server",
+     "name": "main",
+     "provider_config_key": "azurerm",
+     "expressions": {
+      "administrator_login": {
+       "constant_value": "sqladmin"
+      },
+      "administrator_login_password": {
+       "references": [
+        "var.db_password"
+       ]
+      },
+      "location": {
+       "references": [
+        "azurerm_resource_group.main.location",
+        "azurerm_resource_group.main"
+       ]
+      },
+      "name": {
+       "constant_value": "sql-demo-20261225"
+      },
+      "resource_group_name": {
+       "references": [
+        "azurerm_resource_group.main.name",
+        "azurerm_resource_group.main"
+       ]
+      },
+      "version": {
+       "constant_value": "12.0"
+      }
+     },
+     "schema_version": 0
+    },
+    {
+     "address": "azurerm_resource_group.main",
+     "mode": "managed",
+     "type": "azurerm_resource_group",
+     "name": "main",
+     "provider_config_key": "azurerm",
+     "expressions": {
+      "location": {
+       "constant_value": "japaneast"
+      },
+      "name": {
+       "constant_value": "rg-demo"
+      }
+     },
+     "schema_version": 0
+    }
+   ],
+   "variables": {
+    "db_password": {
+     "sensitive": true
+    }
+   }
+  }
+ }
+}

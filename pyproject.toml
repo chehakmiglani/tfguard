@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tfguard"
+version = "0.1.0"
+description = "Finds, ranks and fixes five common Azure mistakes in Terraform plans"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+explain = ["anthropic>=2.25,<3", "pydantic>=2"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+tfguard = "tfguard.cli:main"
+
+[tool.setuptools]
+packages = ["tfguard"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

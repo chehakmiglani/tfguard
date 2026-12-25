@@ -1,0 +1,245 @@
+{
+ "format_version": "1.2",
+ "terraform_version": "1.17.3",
+ "planned_values": {
+  "root_module": {
+   "resources": [
+    {
+     "address": "azurerm_postgresql_flexible_server.main",
+     "mode": "managed",
+     "type": "azurerm_postgresql_flexible_server",
+     "name": "main",
+     "provider_name": "registry.terraform.io/hashicorp/azurerm",
+     "schema_version": 0,
+     "values": {
+      "administrator_login": "psqladmin",
+      "administrator_password": "Offline-Dummy-1",
+      "administrator_password_wo": null,
+      "administrator_password_wo_version": null,
+      "auto_grow_enabled": false,
+      "cluster": [],
+      "create_mode": null,
+      "customer_managed_key": [],
+      "delegated_subnet_id": null,
+      "geo_redundant_backup_enabled": false,
+      "high_availability": [],
+      "identity": [],
+      "location": "japaneast",
+      "maintenance_window": [],
+      "name": "psql-demo-20261225",
+      "point_in_time_restore_time_in_utc": null,
+      "public_network_access_enabled": false,
+      "replication_role": null,
+      "resource_group_name": "rg-demo",
+      "sku_name": "B_Standard_B1ms",
+      "source_server_id": null,
+      "tags": null,
+      "timeouts": null,
+      "version": "16",
+      "zone": "1"
+     },
+     "sensitive_values": {
+      "administrator_password": true,
+      "authentication": [],
+      "cluster": [],
+      "customer_managed_key": [],
+      "high_availability": [],
+      "identity": [],
+      "maintenance_window": []
+     }
+    },
+    {
+     "address": "azurerm_resource_group.main",
+     "mode": "managed",
+     "type": "azurerm_resource_group",
+     "name": "main",
+     "provider_name": "registry.terraform.io/hashicorp/azurerm",
+     "schema_version": 0,
+     "values": {
+      "location": "japaneast",
+      "managed_by": null,
+      "name": "rg-demo",
+      "tags": null,
+      "timeouts": null
+     },
+     "sensitive_values": {}
+    }
+   ]
+  }
+ },
+ "resource_changes": [
+  {
+   "address": "azurerm_postgresql_flexible_server.main",
+   "mode": "managed",
+   "type": "azurerm_postgresql_flexible_server",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "administrator_login": "psqladmin",
+     "administrator_password": "Offline-Dummy-1",
+     "administrator_password_wo": null,
+     "administrator_password_wo_version": null,
+     "auto_grow_enabled": false,
+     "cluster": [],
+     "create_mode": null,
+     "customer_managed_key": [],
+     "delegated_subnet_id": null,
+     "geo_redundant_backup_enabled": false,
+     "high_availability": [],
+     "identity": [],
+     "location": "japaneast",
+     "maintenance_window": [],
+     "name": "psql-demo-20261225",
+     "point_in_time_restore_time_in_utc": null,
+     "public_network_access_enabled": false,
+     "replication_role": null,
+     "resource_group_name": "rg-demo",
+     "sku_name": "B_Standard_B1ms",
+     "source_server_id": null,
+     "tags": null,
+     "timeouts": null,
+     "version": "16",
+     "zone": "1"
+    },
+    "after_unknown": {
+     "authentication": true,
+     "backup_retention_days": true,
+     "cluster": [],
+     "customer_managed_key": [],
+     "fqdn": true,
+     "high_availability": [],
+     "id": true,
+     "identity": [],
+     "maintenance_window": [],
+     "private_dns_zone_id": true,
+     "storage_mb": true,
+     "storage_tier": true
+    },
+    "before_sensitive": false,
+    "after_sensitive": {
+     "administrator_password": true,
+     "authentication": [],
+     "cluster": [],
+     "customer_managed_key": [],
+     "high_availability": [],
+     "identity": [],
+     "maintenance_window": []
+    }
+   }
+  },
+  {
+   "address": "azurerm_resource_group.main",
+   "mode": "managed",
+   "type": "azurerm_resource_group",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "location": "japaneast",
+     "managed_by": null,
+     "name": "rg-demo",
+     "tags": null,
+     "timeouts": null
+    },
+    "after_unknown": {
+     "id": true
+    },
+    "before_sensitive": false,
+    "after_sensitive": {}
+   }
+  }
+ ],
+ "configuration": {
+  "provider_config": {
+   "azurerm": {
+    "name": "azurerm",
+    "full_name": "registry.terraform.io/hashicorp/azurerm",
+    "version_constraint": "~> 4.0",
+    "expressions": {
+     "features": [
+      {}
+     ]
+    }
+   }
+  },
+  "root_module": {
+   "resources": [
+    {
+     "address": "azurerm_postgresql_flexible_server.main",
+     "mode": "managed",
+     "type": "azurerm_postgresql_flexible_server",
+     "name": "main",
+     "provider_config_key": "azurerm",
+     "expressions": {
+      "administrator_login": {
+       "constant_value": "psqladmin"
+      },
+      "administrator_password": {
+       "references": [
+        "var.db_password"
+       ]
+      },
+      "location": {
+       "references": [
+        "azurerm_resource_group.main.location",
+        "azurerm_resource_group.main"
+       ]
+      },
+      "name": {
+       "constant_value": "psql-demo-20261225"
+      },
+      "public_network_access_enabled": {
+       "constant_value": false
+      },
+      "resource_group_name": {
+       "references": [
+        "azurerm_resource_group.main.name",
+        "azurerm_resource_group.main"
+       ]
+      },
+      "sku_name": {
+       "constant_value": "B_Standard_B1ms"
+      },
+      "version": {
+       "constant_value": "16"
+      },
+      "zone": {
+       "constant_value": "1"
+      }
+     },
+     "schema_version": 0
+    },
+    {
+     "address": "azurerm_resource_group.main",
+     "mode": "managed",
+     "type": "azurerm_resource_group",
+     "name": "main",
+     "provider_config_key": "azurerm",
+     "expressions": {
+      "location": {
+       "constant_value": "japaneast"
+      },
+      "name": {
+       "constant_value": "rg-demo"
+      }
+     },
+     "schema_version": 0
+    }
+   ],
+   "variables": {
+    "db_password": {
+     "sensitive": true
+    }
+   }
+  }
+ }
+}

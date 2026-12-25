@@ -1,0 +1,414 @@
+{
+ "format_version": "1.2",
+ "terraform_version": "1.17.3",
+ "planned_values": {
+  "root_module": {
+   "resources": [
+    {
+     "address": "azurerm_resource_group.main",
+     "mode": "managed",
+     "type": "azurerm_resource_group",
+     "name": "main",
+     "provider_name": "registry.terraform.io/hashicorp/azurerm",
+     "schema_version": 0,
+     "values": {
+      "location": "japaneast",
+      "managed_by": null,
+      "name": "rg-demo",
+      "tags": null,
+      "timeouts": null
+     },
+     "sensitive_values": {}
+    },
+    {
+     "address": "azurerm_role_assignment.deploy",
+     "mode": "managed",
+     "type": "azurerm_role_assignment",
+     "name": "deploy",
+     "provider_name": "registry.terraform.io/hashicorp/azurerm",
+     "schema_version": 0,
+     "values": {
+      "condition": null,
+      "delegated_managed_identity_resource_id": null,
+      "description": null,
+      "role_definition_name": "Contributor",
+      "timeouts": null
+     },
+     "sensitive_values": {}
+    },
+    {
+     "address": "azurerm_role_assignment.reader",
+     "mode": "managed",
+     "type": "azurerm_role_assignment",
+     "name": "reader",
+     "provider_name": "registry.terraform.io/hashicorp/azurerm",
+     "schema_version": 0,
+     "values": {
+      "condition": null,
+      "delegated_managed_identity_resource_id": null,
+      "description": null,
+      "role_definition_name": "Reader",
+      "scope": "/subscriptions/00000000-0000-0000-0000-000000000000",
+      "timeouts": null
+     },
+     "sensitive_values": {}
+    },
+    {
+     "address": "azurerm_role_definition.restart",
+     "mode": "managed",
+     "type": "azurerm_role_definition",
+     "name": "restart",
+     "provider_name": "registry.terraform.io/hashicorp/azurerm",
+     "schema_version": 1,
+     "values": {
+      "description": null,
+      "name": "vm-restarter",
+      "permissions": [
+       {
+        "actions": [
+         "Microsoft.Compute/virtualMachines/restart/action"
+        ],
+        "data_actions": null,
+        "not_actions": null,
+        "not_data_actions": null
+       }
+      ],
+      "scope": "/subscriptions/00000000-0000-0000-0000-000000000000",
+      "timeouts": null
+     },
+     "sensitive_values": {
+      "assignable_scopes": [],
+      "permissions": [
+       {
+        "actions": [
+         false
+        ]
+       }
+      ]
+     }
+    },
+    {
+     "address": "azurerm_user_assigned_identity.ci",
+     "mode": "managed",
+     "type": "azurerm_user_assigned_identity",
+     "name": "ci",
+     "provider_name": "registry.terraform.io/hashicorp/azurerm",
+     "schema_version": 1,
+     "values": {
+      "isolation_scope": null,
+      "location": "japaneast",
+      "name": "id-ci",
+      "resource_group_name": "rg-demo",
+      "tags": null,
+      "timeouts": null
+     },
+     "sensitive_values": {}
+    }
+   ]
+  }
+ },
+ "resource_changes": [
+  {
+   "address": "azurerm_resource_group.main",
+   "mode": "managed",
+   "type": "azurerm_resource_group",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "location": "japaneast",
+     "managed_by": null,
+     "name": "rg-demo",
+     "tags": null,
+     "timeouts": null
+    },
+    "after_unknown": {
+     "id": true
+    },
+    "before_sensitive": false,
+    "after_sensitive": {}
+   }
+  },
+  {
+   "address": "azurerm_role_assignment.deploy",
+   "mode": "managed",
+   "type": "azurerm_role_assignment",
+   "name": "deploy",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "condition": null,
+     "delegated_managed_identity_resource_id": null,
+     "description": null,
+     "role_definition_name": "Contributor",
+     "timeouts": null
+    },
+    "after_unknown": {
+     "condition_version": true,
+     "id": true,
+     "name": true,
+     "principal_id": true,
+     "principal_type": true,
+     "role_definition_id": true,
+     "scope": true,
+     "skip_service_principal_aad_check": true
+    },
+    "before_sensitive": false,
+    "after_sensitive": {}
+   }
+  },
+  {
+   "address": "azurerm_role_assignment.reader",
+   "mode": "managed",
+   "type": "azurerm_role_assignment",
+   "name": "reader",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "condition": null,
+     "delegated_managed_identity_resource_id": null,
+     "description": null,
+     "role_definition_name": "Reader",
+     "scope": "/subscriptions/00000000-0000-0000-0000-000000000000",
+     "timeouts": null
+    },
+    "after_unknown": {
+     "condition_version": true,
+     "id": true,
+     "name": true,
+     "principal_id": true,
+     "principal_type": true,
+     "role_definition_id": true,
+     "skip_service_principal_aad_check": true
+    },
+    "before_sensitive": false,
+    "after_sensitive": {}
+   }
+  },
+  {
+   "address": "azurerm_role_definition.restart",
+   "mode": "managed",
+   "type": "azurerm_role_definition",
+   "name": "restart",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "description": null,
+     "name": "vm-restarter",
+     "permissions": [
+      {
+       "actions": [
+        "Microsoft.Compute/virtualMachines/restart/action"
+       ],
+       "data_actions": null,
+       "not_actions": null,
+       "not_data_actions": null
+      }
+     ],
+     "scope": "/subscriptions/00000000-0000-0000-0000-000000000000",
+     "timeouts": null
+    },
+    "after_unknown": {
+     "assignable_scopes": true,
+     "id": true,
+     "permissions": [
+      {
+       "actions": [
+        false
+       ]
+      }
+     ],
+     "role_definition_id": true,
+     "role_definition_resource_id": true
+    },
+    "before_sensitive": false,
+    "after_sensitive": {
+     "assignable_scopes": [],
+     "permissions": [
+      {
+       "actions": [
+        false
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "address": "azurerm_user_assigned_identity.ci",
+   "mode": "managed",
+   "type": "azurerm_user_assigned_identity",
+   "name": "ci",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "isolation_scope": null,
+     "location": "japaneast",
+     "name": "id-ci",
+     "resource_group_name": "rg-demo",
+     "tags": null,
+     "timeouts": null
+    },
+    "after_unknown": {
+     "client_id": true,
+     "id": true,
+     "principal_id": true,
+     "tenant_id": true
+    },
+    "before_sensitive": false,
+    "after_sensitive": {}
+   }
+  }
+ ],
+ "configuration": {
+  "provider_config": {
+   "azurerm": {
+    "name": "azurerm",
+    "full_name": "registry.terraform.io/hashicorp/azurerm",
+    "version_constraint": "~> 4.0",
+    "expressions": {
+     "features": [
+      {}
+     ]
+    }
+   }
+  },
+  "root_module": {
+   "resources": [
+    {
+     "address": "azurerm_resource_group.main",
+     "mode": "managed",
+     "type": "azurerm_resource_group",
+     "name": "main",
+     "provider_config_key": "azurerm",
+     "expressions": {
+      "location": {
+       "constant_value": "japaneast"
+      },
+      "name": {
+       "constant_value": "rg-demo"
+      }
+     },
+     "schema_version": 0
+    },
+    {
+     "address": "azurerm_role_assignment.deploy",
+     "mode": "managed",
+     "type": "azurerm_role_assignment",
+     "name": "deploy",
+     "provider_config_key": "azurerm",
+     "expressions": {
+      "principal_id": {
+       "references": [
+        "azurerm_user_assigned_identity.ci.principal_id",
+        "azurerm_user_assigned_identity.ci"
+       ]
+      },
+      "role_definition_name": {
+       "constant_value": "Contributor"
+      },
+      "scope": {
+       "references": [
+        "azurerm_resource_group.main.id",
+        "azurerm_resource_group.main"
+       ]
+      }
+     },
+     "schema_version": 0
+    },
+    {
+     "address": "azurerm_role_assignment.reader",
+     "mode": "managed",
+     "type": "azurerm_role_assignment",
+     "name": "reader",
+     "provider_config_key": "azurerm",
+     "expressions": {
+      "principal_id": {
+       "references": [
+        "azurerm_user_assigned_identity.ci.principal_id",
+        "azurerm_user_assigned_identity.ci"
+       ]
+      },
+      "role_definition_name": {
+       "constant_value": "Reader"
+      },
+      "scope": {
+       "constant_value": "/subscriptions/00000000-0000-0000-0000-000000000000"
+      }
+     },
+     "schema_version": 0
+    },
+    {
+     "address": "azurerm_role_definition.restart",
+     "mode": "managed",
+     "type": "azurerm_role_definition",
+     "name": "restart",
+     "provider_config_key": "azurerm",
+     "expressions": {
+      "name": {
+       "constant_value": "vm-restarter"
+      },
+      "permissions": [
+       {
+        "actions": {
+         "constant_value": [
+          "Microsoft.Compute/virtualMachines/restart/action"
+         ]
+        }
+       }
+      ],
+      "scope": {
+       "constant_value": "/subscriptions/00000000-0000-0000-0000-000000000000"
+      }
+     },
+     "schema_version": 1
+    },
+    {
+     "address": "azurerm_user_assigned_identity.ci",
+     "mode": "managed",
+     "type": "azurerm_user_assigned_identity",
+     "name": "ci",
+     "provider_config_key": "azurerm",
+     "expressions": {
+      "location": {
+       "references": [
+        "azurerm_resource_group.main.location",
+        "azurerm_resource_group.main"
+       ]
+      },
+      "name": {
+       "constant_value": "id-ci"
+      },
+      "resource_group_name": {
+       "references": [
+        "azurerm_resource_group.main.name",
+        "azurerm_resource_group.main"
+       ]
+      }
+     },
+     "schema_version": 1
+    }
+   ]
+  }
+ }
+}

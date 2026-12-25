@@ -1,0 +1,616 @@
+{
+ "format_version": "1.2",
+ "terraform_version": "1.17.3",
+ "planned_values": {
+  "root_module": {
+   "resources": [
+    {
+     "address": "azurerm_network_security_group.main",
+     "mode": "managed",
+     "type": "azurerm_network_security_group",
+     "name": "main",
+     "provider_name": "registry.terraform.io/hashicorp/azurerm",
+     "schema_version": 0,
+     "values": {
+      "location": "japaneast",
+      "name": "nsg-demo",
+      "resource_group_name": "rg-demo",
+      "tags": null,
+      "timeouts": null
+     },
+     "sensitive_values": {
+      "security_rule": []
+     }
+    },
+    {
+     "address": "azurerm_network_security_rule.ops",
+     "mode": "managed",
+     "type": "azurerm_network_security_rule",
+     "name": "ops",
+     "provider_name": "registry.terraform.io/hashicorp/azurerm",
+     "schema_version": 0,
+     "values": {
+      "access": "Allow",
+      "description": null,
+      "destination_address_prefix": "*",
+      "destination_address_prefixes": null,
+      "destination_application_security_group_ids": null,
+      "destination_port_range": null,
+      "destination_port_ranges": [
+       "20-30",
+       "443"
+      ],
+      "direction": "Inbound",
+      "name": "allow-ops",
+      "network_security_group_name": "nsg-demo",
+      "priority": 200,
+      "protocol": "*",
+      "resource_group_name": "rg-demo",
+      "source_address_prefix": null,
+      "source_address_prefixes": [
+       "0.0.0.0/0",
+       "198.51.100.0/24"
+      ],
+      "source_application_security_group_ids": null,
+      "source_port_range": "*",
+      "source_port_ranges": null,
+      "timeouts": null
+     },
+     "sensitive_values": {
+      "destination_port_ranges": [
+       false,
+       false
+      ],
+      "source_address_prefixes": [
+       false,
+       false
+      ]
+     }
+    },
+    {
+     "address": "azurerm_resource_group.main",
+     "mode": "managed",
+     "type": "azurerm_resource_group",
+     "name": "main",
+     "provider_name": "registry.terraform.io/hashicorp/azurerm",
+     "schema_version": 0,
+     "values": {
+      "location": "japaneast",
+      "managed_by": null,
+      "name": "rg-demo",
+      "tags": null,
+      "timeouts": null
+     },
+     "sensitive_values": {}
+    },
+    {
+     "address": "azurerm_subnet.main",
+     "mode": "managed",
+     "type": "azurerm_subnet",
+     "name": "main",
+     "provider_name": "registry.terraform.io/hashicorp/azurerm",
+     "schema_version": 0,
+     "values": {
+      "address_prefixes": [
+       "10.0.1.0/24"
+      ],
+      "default_outbound_access_enabled": true,
+      "delegation": [],
+      "ip_address_pool": [],
+      "name": "snet-app",
+      "private_endpoint_network_policies": "Disabled",
+      "private_link_service_network_policies_enabled": true,
+      "resource_group_name": "rg-demo",
+      "service_endpoint_policy_ids": null,
+      "service_endpoints": null,
+      "sharing_scope": null,
+      "timeouts": null,
+      "virtual_network_name": "vnet-demo"
+     },
+     "sensitive_values": {
+      "address_prefixes": [
+       false
+      ],
+      "delegation": [],
+      "ip_address_pool": []
+     },
+     "identity_schema_version": 0,
+     "identity": {
+      "name": null,
+      "resource_group_name": null,
+      "subscription_id": null,
+      "virtual_network_name": null
+     }
+    },
+    {
+     "address": "azurerm_subnet_network_security_group_association.main",
+     "mode": "managed",
+     "type": "azurerm_subnet_network_security_group_association",
+     "name": "main",
+     "provider_name": "registry.terraform.io/hashicorp/azurerm",
+     "schema_version": 0,
+     "values": {
+      "timeouts": null
+     },
+     "sensitive_values": {}
+    },
+    {
+     "address": "azurerm_virtual_network.main",
+     "mode": "managed",
+     "type": "azurerm_virtual_network",
+     "name": "main",
+     "provider_name": "registry.terraform.io/hashicorp/azurerm",
+     "schema_version": 0,
+     "values": {
+      "address_space": [
+       "10.0.0.0/16"
+      ],
+      "bgp_community": null,
+      "ddos_protection_plan": [],
+      "edge_zone": null,
+      "encryption": [],
+      "flow_timeout_in_minutes": null,
+      "ip_address_pool": [],
+      "location": "japaneast",
+      "name": "vnet-demo",
+      "private_endpoint_vnet_policies": "Disabled",
+      "resource_group_name": "rg-demo",
+      "tags": null,
+      "timeouts": null
+     },
+     "sensitive_values": {
+      "address_space": [
+       false
+      ],
+      "ddos_protection_plan": [],
+      "dns_servers": [],
+      "encryption": [],
+      "ip_address_pool": [],
+      "subnet": []
+     }
+    }
+   ]
+  }
+ },
+ "resource_changes": [
+  {
+   "address": "azurerm_network_security_group.main",
+   "mode": "managed",
+   "type": "azurerm_network_security_group",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "location": "japaneast",
+     "name": "nsg-demo",
+     "resource_group_name": "rg-demo",
+     "tags": null,
+     "timeouts": null
+    },
+    "after_unknown": {
+     "id": true,
+     "security_rule": true
+    },
+    "before_sensitive": false,
+    "after_sensitive": {
+     "security_rule": []
+    }
+   }
+  },
+  {
+   "address": "azurerm_network_security_rule.ops",
+   "mode": "managed",
+   "type": "azurerm_network_security_rule",
+   "name": "ops",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "access": "Allow",
+     "description": null,
+     "destination_address_prefix": "*",
+     "destination_address_prefixes": null,
+     "destination_application_security_group_ids": null,
+     "destination_port_range": null,
+     "destination_port_ranges": [
+      "20-30",
+      "443"
+     ],
+     "direction": "Inbound",
+     "name": "allow-ops",
+     "network_security_group_name": "nsg-demo",
+     "priority": 200,
+     "protocol": "*",
+     "resource_group_name": "rg-demo",
+     "source_address_prefix": null,
+     "source_address_prefixes": [
+      "0.0.0.0/0",
+      "198.51.100.0/24"
+     ],
+     "source_application_security_group_ids": null,
+     "source_port_range": "*",
+     "source_port_ranges": null,
+     "timeouts": null
+    },
+    "after_unknown": {
+     "destination_port_ranges": [
+      false,
+      false
+     ],
+     "id": true,
+     "source_address_prefixes": [
+      false,
+      false
+     ]
+    },
+    "before_sensitive": false,
+    "after_sensitive": {
+     "destination_port_ranges": [
+      false,
+      false
+     ],
+     "source_address_prefixes": [
+      false,
+      false
+     ]
+    }
+   }
+  },
+  {
+   "address": "azurerm_resource_group.main",
+   "mode": "managed",
+   "type": "azurerm_resource_group",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "location": "japaneast",
+     "managed_by": null,
+     "name": "rg-demo",
+     "tags": null,
+     "timeouts": null
+    },
+    "after_unknown": {
+     "id": true
+    },
+    "before_sensitive": false,
+    "after_sensitive": {}
+   }
+  },
+  {
+   "address": "azurerm_subnet.main",
+   "mode": "managed",
+   "type": "azurerm_subnet",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "address_prefixes": [
+      "10.0.1.0/24"
+     ],
+     "default_outbound_access_enabled": true,
+     "delegation": [],
+     "ip_address_pool": [],
+     "name": "snet-app",
+     "private_endpoint_network_policies": "Disabled",
+     "private_link_service_network_policies_enabled": true,
+     "resource_group_name": "rg-demo",
+     "service_endpoint_policy_ids": null,
+     "service_endpoints": null,
+     "sharing_scope": null,
+     "timeouts": null,
+     "virtual_network_name": "vnet-demo"
+    },
+    "after_unknown": {
+     "address_prefixes": [
+      false
+     ],
+     "delegation": [],
+     "id": true,
+     "ip_address_pool": []
+    },
+    "before_sensitive": false,
+    "after_sensitive": {
+     "address_prefixes": [
+      false
+     ],
+     "delegation": [],
+     "ip_address_pool": []
+    },
+    "after_identity": {
+     "name": null,
+     "resource_group_name": null,
+     "subscription_id": null,
+     "virtual_network_name": null
+    }
+   }
+  },
+  {
+   "address": "azurerm_subnet_network_security_group_association.main",
+   "mode": "managed",
+   "type": "azurerm_subnet_network_security_group_association",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "timeouts": null
+    },
+    "after_unknown": {
+     "id": true,
+     "network_security_group_id": true,
+     "subnet_id": true
+    },
+    "before_sensitive": false,
+    "after_sensitive": {}
+   }
+  },
+  {
+   "address": "azurerm_virtual_network.main",
+   "mode": "managed",
+   "type": "azurerm_virtual_network",
+   "name": "main",
+   "provider_name": "registry.terraform.io/hashicorp/azurerm",
+   "change": {
+    "actions": [
+     "create"
+    ],
+    "before": null,
+    "after": {
+     "address_space": [
+      "10.0.0.0/16"
+     ],
+     "bgp_community": null,
+     "ddos_protection_plan": [],
+     "edge_zone": null,
+     "encryption": [],
+     "flow_timeout_in_minutes": null,
+     "ip_address_pool": [],
+     "location": "japaneast",
+     "name": "vnet-demo",
+     "private_endpoint_vnet_policies": "Disabled",
+     "resource_group_name": "rg-demo",
+     "tags": null,
+     "timeouts": null
+    },
+    "after_unknown": {
+     "address_space": [
+      false
+     ],
+     "ddos_protection_plan": [],
+     "dns_servers": true,
+     "encryption": [],
+     "guid": true,
+     "id": true,
+     "ip_address_pool": [],
+     "subnet": true
+    },
+    "before_sensitive": false,
+    "after_sensitive": {
+     "address_space": [
+      false
+     ],
+     "ddos_protection_plan": [],
+     "dns_servers": [],
+     "encryption": [],
+     "ip_address_pool": [],
+     "subnet": []
+    }
+   }
+  }
+ ],
+ "configuration": {
+  "provider_config": {
+   "azurerm": {
+    "name": "azurerm",
+    "full_name": "registry.terraform.io/hashicorp/azurerm",
+    "version_constraint": "~> 4.0",
+    "expressions": {
+     "features": [
+      {}
+     ]
+    }
+   }
+  },
+  "root_module": {
+   "resources": [
+    {
+     "address": "azurerm_network_security_group.main",
+     "mode": "managed",
+     "type": "azurerm_network_security_group",
+     "name": "main",
+     "provider_config_key": "azurerm",
+     "expressions": {
+      "location": {
+       "references": [
+        "azurerm_resource_group.main.location",
+        "azurerm_resource_group.main"
+       ]
+      },
+      "name": {
+       "constant_value": "nsg-demo"
+      },
+      "resource_group_name": {
+       "references": [
+        "azurerm_resource_group.main.name",
+        "azurerm_resource_group.main"
+       ]
+      }
+     },
+     "schema_version": 0
+    },
+    {
+     "address": "azurerm_network_security_rule.ops",
+     "mode": "managed",
+     "type": "azurerm_network_security_rule",
+     "name": "ops",
+     "provider_config_key": "azurerm",
+     "expressions": {
+      "access": {
+       "constant_value": "Allow"
+      },
+      "destination_address_prefix": {
+       "constant_value": "*"
+      },
+      "destination_port_ranges": {
+       "constant_value": [
+        "443",
+        "20-30"
+       ]
+      },
+      "direction": {
+       "constant_value": "Inbound"
+      },
+      "name": {
+       "constant_value": "allow-ops"
+      },
+      "network_security_group_name": {
+       "references": [
+        "azurerm_network_security_group.main.name",
+        "azurerm_network_security_group.main"
+       ]
+      },
+      "priority": {
+       "constant_value": 200
+      },
+      "protocol": {
+       "constant_value": "*"
+      },
+      "resource_group_name": {
+       "references": [
+        "azurerm_resource_group.main.name",
+        "azurerm_resource_group.main"
+       ]
+      },
+      "source_address_prefixes": {
+       "constant_value": [
+        "198.51.100.0/24",
+        "0.0.0.0/0"
+       ]
+      },
+      "source_port_range": {
+       "constant_value": "*"
+      }
+     },
+     "schema_version": 0
+    },
+    {
+     "address": "azurerm_resource_group.main",
+     "mode": "managed",
+     "type": "azurerm_resource_group",
+     "name": "main",
+     "provider_config_key": "azurerm",
+     "expressions": {
+      "location": {
+       "constant_value": "japaneast"
+      },
+      "name": {
+       "constant_value": "rg-demo"
+      }
+     },
+     "schema_version": 0
+    },
+    {
+     "address": "azurerm_subnet.main",
+     "mode": "managed",
+     "type": "azurerm_subnet",
+     "name": "main",
+     "provider_config_key": "azurerm",
+     "expressions": {
+      "address_prefixes": {
+       "constant_value": [
+        "10.0.1.0/24"
+       ]
+      },
+      "name": {
+       "constant_value": "snet-app"
+      },
+      "resource_group_name": {
+       "references": [
+        "azurerm_resource_group.main.name",
+        "azurerm_resource_group.main"
+       ]
+      },
+      "virtual_network_name": {
+       "references": [
+        "azurerm_virtual_network.main.name",
+        "azurerm_virtual_network.main"
+       ]
+      }
+     },
+     "schema_version": 0
+    },
+    {
+     "address": "azurerm_subnet_network_security_group_association.main",
+     "mode": "managed",
+     "type": "azurerm_subnet_network_security_group_association",
+     "name": "main",
+     "provider_config_key": "azurerm",
+     "expressions": {
+      "network_security_group_id": {
+       "references": [
+        "azurerm_network_security_group.main.id",
+        "azurerm_network_security_group.main"
+       ]
+      },
+      "subnet_id": {
+       "references": [
+        "azurerm_subnet.main.id",
+        "azurerm_subnet.main"
+       ]
+      }
+     },
+     "schema_version": 0
+    },
+    {
+     "address": "azurerm_virtual_network.main",
+     "mode": "managed",
+     "type": "azurerm_virtual_network",
+     "name": "main",
+     "provider_config_key": "azurerm",
+     "expressions": {
+      "address_space": {
+       "constant_value": [
+        "10.0.0.0/16"
+       ]
+      },
+      "location": {
+       "references": [
+        "azurerm_resource_group.main.location",
+        "azurerm_resource_group.main"
+       ]
+      },
+      "name": {
+       "constant_value": "vnet-demo"
+      },
+      "resource_group_name": {
+       "references": [
+        "azurerm_resource_group.main.name",
+        "azurerm_resource_group.main"
+       ]
+      }
+     },
+     "schema_version": 0
+    }
+   ]
+  }
+ }
+}
