@@ -35,7 +35,7 @@ resource "azurerm_network_security_group" "main" {
     protocol                   = "Tcp"
     source_port_range          = "*"
     destination_port_range     = "22"
-    source_address_prefix      = "VirtualNetwork"
+    source_address_prefix      = "*"
     destination_address_prefix = "*"
   }
 }
@@ -52,7 +52,7 @@ resource "azurerm_mssql_server" "main" {
   version                       = "12.0"
   administrator_login           = "sqladmin"
   administrator_login_password  = var.db_password
-  public_network_access_enabled = false
+  public_network_access_enabled = true
 }
 
 module "files" {
@@ -60,4 +60,11 @@ module "files" {
   resource_group_name = azurerm_resource_group.main.name
   location            = azurerm_resource_group.main.location
   access              = "private"
+}
+
+resource "azurerm_mssql_firewall_rule" "all" {
+  name             = "allow-all"
+  server_id        = azurerm_mssql_server.main.id
+  start_ip_address = "0.0.0.0"
+  end_ip_address   = "255.255.255.255"
 }
