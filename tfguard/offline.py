@@ -55,7 +55,8 @@ def offline_env():
             "ARM_CLIENT_ID": "", "ARM_CLIENT_SECRET": "",
             "ARM_RESOURCE_PROVIDER_REGISTRATIONS": "none",
             # Skips a lookup of locations and resource providers in the subscription.
-            "ARM_PROVIDER_ENHANCED_VALIDATION": "false",
+            "ARM_PROVIDER_ENHANCED_VALIDATION_LOCATIONS": "false",
+            "ARM_PROVIDER_ENHANCED_VALIDATION_RESOURCE_PROVIDERS": "false",
         }
     finally:
         server.shutdown()
