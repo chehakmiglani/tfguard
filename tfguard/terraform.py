@@ -35,16 +35,28 @@ def _run(args, folder, env, hide=()):
     return result.stdout
 
 
-def missing_variables(folder):
-    """Root variables with neither a default nor a value from the environment or a tfvars file."""
-    given, wanted = set(), []
-    for path in [*Path(folder).glob("*.auto.tfvars"), *Path(folder).glob("terraform.tfvars")]:
+def placeholder(type_):
+    """A value of the right type. Offline nothing is created, so any value will do."""
+    type_ = "".join(type_.split())
+    if type_ in ("number", "bool"):
+        return {"number": "1", "bool": "false"}[type_]
+    if type_.startswith(("list(", "set(", "tuple(")):
+        return "[]"
+    return "{}" if type_.startswith("map(") else "Offline-Dummy-1"
+
+
+def missing_variables(folder, var_files=()):
+    """{name: placeholder} for root variables with no default and no value from anywhere else."""
+    given, wanted = set(), {}
+    for path in [*Path(folder).glob("*.auto.tfvars"), *Path(folder).glob("terraform.tfvars"), *map(Path, var_files)]:
         given |= {a.name for a in hcl.parse(path.read_text("utf-8-sig"))}
     for path in Path(folder).glob("*.tf"):
-        for b in hcl.parse(path.read_text("utf-8-sig")):
+        text = path.read_text("utf-8-sig")
+        for b in hcl.parse(text):
             if isinstance(b, hcl.Block) and b.type == "variable" and not b.attr("default"):
                 if b.labels[0] not in given and f"TF_VAR_{b.labels[0]}" not in os.environ:
-                    wanted.append(b.labels[0])
+                    kind = b.attr("type")
+                    wanted[b.labels[0]] = placeholder(text[kind.value_start:kind.value_end] if kind else "string")
     return wanted
 
 
@@ -66,19 +78,24 @@ def session(offline=False, data_dir=None):
             shutil.copytree(folder, work, ignore=shutil.ignore_patterns(".terraform", "*.tfstate*", ".git", "*.tfplan"))
             (work / "tfguard_override.tf").write_text(OVERRIDE)
             values = dict(variables or {})
-            if offline:   # nothing gets created, so any value will do
-                for name in missing_variables(folder):
-                    values.setdefault(name, "Offline-Dummy-1")
-            env_now = {**env, **{f"TF_VAR_{k}": v for k, v in values.items()}}
             hide = [v for v in values.values() if v]
+            if offline:
+                values = {**missing_variables(folder, var_files), **values}
+            env_now = {**env, **{f"TF_VAR_{k}": v for k, v in values.items()}}
             if not ready["done"]:
                 _run(["init", "-input=false", "-no-color"], work, env_now, hide)
                 ready["done"], ready["lock"] = True, (work / ".terraform.lock.hcl")
             elif ready.get("lock") and ready["lock"].exists():
                 shutil.copy(ready["lock"], work)
             files = [f"-var-file={Path(f).resolve()}" for f in var_files]
-            _run(["plan", "-input=false", "-no-color", "-lock=false", "-refresh=false", "-out=tfguard.tfplan", *files],
-                 work, env_now, hide)
+            try:
+                _run(["plan", "-input=false", "-no-color", "-lock=false", "-refresh=false", "-out=tfguard.tfplan",
+                      *files], work, env_now, hide)
+            except TerraformError as error:
+                if offline and "Offline-Dummy-1" in str(error):
+                    raise TerraformError(f"{error}\n\nA variable does not accept tfguard's placeholder value. "
+                                         "Put made-up values in a file and pass it with --var-file.") from error
+                raise
             return json.loads(_run(["show", "-json", "tfguard.tfplan"], work, env_now, hide))
 
         yield plan

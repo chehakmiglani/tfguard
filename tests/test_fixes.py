@@ -107,6 +107,17 @@ def test_fix_command_end_to_end(tmp_path, capsys):
     assert not list((tmp_path / "out").rglob("*.tfplan"))
 
 
+def test_placeholders_match_the_type_and_skip_given_values(folder, tmp_path, monkeypatch):
+    monkeypatch.setenv("TF_VAR_from_env", "x")
+    src = folder("".join(f'variable "{n}" {{ type = {t} }}\n' for n, t in (
+        ("text", "string"), ("count_", "number"), ("flag", "bool"), ("items", "list( string )"),
+        ("tags", "map(string)"), ("from_env", "string"), ("from_file", "string"))) + 'variable "untyped" {}\n')
+    (tmp_path / "v.tfvars").write_text('from_file = "x"\n')
+    assert terraform.missing_variables(src, [tmp_path / "v.tfvars"]) == {
+        "text": "Offline-Dummy-1", "count_": "1", "flag": "false", "items": "[]", "tags": "{}",
+        "untyped": "Offline-Dummy-1"}
+
+
 def test_missing_terraform_is_a_clear_error(monkeypatch):
     monkeypatch.delenv("TFGUARD_TERRAFORM", raising=False)
     monkeypatch.setattr(terraform.shutil, "which", lambda _: None)
