@@ -6,6 +6,8 @@ Checks a Terraform plan for five Azure mistakes, ranks them by how they combine,
 Terraform plan → JSON → five checks → risk score → fix on a copy → scan again → pass or block
 ```
 
+**[Try it in your browser](https://chehakmiglani.github.io/tfguard/)**. The page runs these checks locally and uploads nothing. Rebuild it with `python scripts/build_site.py OUT_FOLDER`.
+
 ## Use
 
 Needs Python 3.11+ and Terraform.
