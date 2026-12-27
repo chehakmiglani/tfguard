@@ -11,6 +11,14 @@ on:
         description: Terraform folder to check
         type: string
         required: true
+      var_file:
+        description: Optional file with made-up variable values
+        type: string
+        default: ""
+      tfguard_ref:
+        description: Branch, tag or commit of tfguard to use
+        type: string
+        default: main
 
 permissions:
   contents: read
@@ -22,6 +30,8 @@ jobs:
     env:
       # Point this at your own Terraform folder.
       TF_DIR: ${{ inputs.directory || 'infra' }}
+      VAR_FILE: ${{ inputs.var_file }}
+      TFGUARD_REF: ${{ inputs.tfguard_ref }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -33,10 +43,17 @@ jobs:
         with:
           terraform_version: 1.17.3
           terraform_wrapper: false
-      - run: pip install .
+      - name: Install tfguard
+        # Called from another repository, the checkout above is that repository.
+        run: |
+          if [ -n "$TFGUARD_REF" ]; then
+            pip install "git+https://github.com/chehakmiglani/tfguard@$TFGUARD_REF"
+          else
+            pip install .
+          fi
       - name: Scan
         id: scan
-        run: tfguard scan --dir "$TF_DIR" --offline --format markdown >> "$GITHUB_STEP_SUMMARY"
+        run: tfguard scan --dir "$TF_DIR" --offline ${VAR_FILE:+--var-file "$VAR_FILE"} --format markdown >> "$GITHUB_STEP_SUMMARY"
       - name: Try the fixes on a copy
         if: failure() && steps.scan.outcome == 'failure'
-        run: tfguard fix --dir "$TF_DIR" --out "$RUNNER_TEMP/fixed" --offline
+        run: tfguard fix --dir "$TF_DIR" --out "$RUNNER_TEMP/fixed" --offline ${VAR_FILE:+--var-file "$VAR_FILE"}

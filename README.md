@@ -31,6 +31,7 @@ tfguard scan --plan plan.json --dir path/to/terraform
 |---|---|
 | `--fail-on 60` | Block at this score or above |
 | `--format text\|markdown\|json` | Output format |
+| `--var-file FILE` | Values for variables. With `--offline`, tfguard fills in placeholders, so this is only needed when a variable has its own rules, such as "must be an IP address" |
 | `--explain` | Add explanations from Claude. Needs `pip install ".[explain]"` and `ant auth login` (or `ANTHROPIC_API_KEY`), ant CLI: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart |
 
 Exit codes: 0 pass, 1 blocked, 2 could not run. `fix` is judged on the fixed copy.
@@ -61,7 +62,22 @@ With `--explain`, Claude rewrites findings in plain words. It receives resource 
 
 ## On pull requests
 
-`.github/workflows/terraform-check.yml` scans `infra/` on every pull request and fails when the risk is too high. The findings appear in the run's summary, and the suggested fix in its log. `infra/` holds a small safe demo: replace it with your own Terraform, or change `TF_DIR`. To stop a failing pull request from being merged, make `check` a required status check in the repository settings.
+`.github/workflows/terraform-check.yml` scans `infra/` on every pull request and fails when the risk is too high. The findings appear in the run's summary, and the suggested fix in its log. `infra/` holds a small safe demo: replace it with your own Terraform, or change `TF_DIR`. To check another repository, add this to its `.github/workflows/`:
+
+```yaml
+name: terraform-check
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  tfguard:
+    uses: chehakmiglani/tfguard/.github/workflows/terraform-check.yml@main
+    with:
+      directory: infra
+      var_file: infra/check.tfvars   # optional, made-up values only
+```
+
+To stop a failing pull request from being merged, make `check` a required status check in the repository settings.
 
 ## Results
 
