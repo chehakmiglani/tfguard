@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>tfguard: find dangerous Azure mistakes before they go live</title>
+<meta name="description" content="Checks Terraform plans for five Azure mistakes. The real checks run in your browser.">
+<link rel="icon" href="data:,">
+<style>
+:root { --bg:#f6f8f7; --card:#fff; --ink:#17231f; --soft:#53645d; --line:#d5ded9; --go:#0b6e4f; --stop:#b3261e; --warn:#8f5a00; --track:#e5ebe8; color-scheme:light dark }
+@media (prefers-color-scheme:dark) { :root { --bg:#101614; --card:#18211e; --ink:#e6eeea; --soft:#a2b3ab; --line:#2f3d37; --go:#5fd0a5; --stop:#ff9086; --warn:#f0b655; --track:#2a3732 } }
+* { box-sizing:border-box }
+body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui,"Segoe UI",sans-serif }
+main { max-width:900px; margin:auto; padding:40px 20px 64px }
+h1 { font-size:clamp(1.7rem,5vw,2.5rem); line-height:1.15; margin:0 0 12px; letter-spacing:-.02em; text-wrap:balance }
+h2 { font-size:1.2rem; margin:40px 0 10px }
+h3 { font-size:1rem; margin:0 }
+p { margin:0 0 12px; max-width:68ch }
+a { color:var(--go) }
+.soft { color:var(--soft) }
+.card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; margin-top:14px }
+label { font-weight:600; display:block; margin-bottom:6px }
+select,textarea,button { font:inherit; color:inherit; background:var(--card); border:1px solid var(--soft); border-radius:7px; padding:9px 12px }
+select,textarea { width:100% }
+textarea { font:13px/1.45 ui-monospace,Consolas,monospace; min-height:120px; resize:vertical; margin-bottom:10px }
+button { background:var(--go); color:var(--card); border-color:var(--go); font-weight:600; cursor:pointer }
+button:disabled { opacity:.5; cursor:default }
+:focus-visible { outline:3px solid var(--go); outline-offset:2px }
+#verdict { font-size:1.5rem; font-weight:700; margin:0 }
+.block { color:var(--stop) } .pass { color:var(--go) }
+.finding { border-top:1px solid var(--line); padding-top:14px; margin-top:14px }
+.finding p { margin:6px 0 0 }
+.row { display:flex; justify-content:space-between; gap:12px; align-items:baseline }
+.score { font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap }
+.bar { height:8px; background:var(--track); border-radius:4px; position:relative; margin:8px 0 }
+.bar i { display:block; height:100%; border-radius:4px; background:var(--warn) }
+.bar.over i { background:var(--stop) }
+.bar::after { content:""; position:absolute; left:60%; top:-3px; bottom:-3px; width:2px; background:var(--ink) }
+code,pre { font-family:ui-monospace,Consolas,monospace; font-size:.86em; overflow-wrap:anywhere }
+pre { overflow:auto; max-height:380px; margin:10px 0 0; white-space:pre; overflow-wrap:normal }
+details summary { cursor:pointer; font-weight:600 }
+table { border-collapse:collapse; width:100% } th,td { text-align:left; padding:8px 10px 8px 0; border-bottom:1px solid var(--line) }
+</style>
+<main>
+<h1>Find dangerous Azure mistakes before they go live</h1>
+<p>tfguard reads a Terraform plan, looks for five serious mistakes and scores how dangerous they are together. A score of 60 or more blocks the change.</p>
+<p class="soft">This page runs the real checks in your browser. Nothing you enter is uploaded. <a href="https://github.com/chehakmiglani/tfguard">Code on GitHub</a></p>
+
+<div class="card">
+  <label for="example">Choose an example</label>
+  <select id="example" disabled></select>
+</div>
+<div class="card" aria-live="polite">
+  <p id="verdict">Loading the checks…</p>
+  <p id="note" class="soft">The first load downloads Python for the browser, about 10 MB.</p>
+  <div id="findings"></div>
+</div>
+<div class="card" id="fixcard" hidden>
+  <h3>After the suggested fixes</h3>
+  <p id="fixtext" style="margin-top:6px"></p>
+  <p class="soft" style="margin:0">Saved from the last full test, because Terraform can't run in a browser.</p>
+</div>
+<details class="card" id="codecard" hidden><summary>Terraform code for this example</summary><pre id="code" tabindex="0"></pre></details>
+<details class="card"><summary>Check your own plan</summary>
+  <p style="margin-top:10px">Run <code>terraform show -json my.tfplan</code> and paste the output. It stays in this tab. A plan can contain passwords, so don't paste it anywhere you don't trust.</p>
+  <label for="own">Plan JSON</label>
+  <textarea id="own" spellcheck="false" autocomplete="off"></textarea>
+  <button id="run" disabled>Check this plan</button>
+</details>
+
+<h2>Measured results</h2>
+<div style="overflow-x:auto"><table>
+<tr><th>Tool</th><th>Problems found</th><th>False alarms</th></tr>
+<tr><td>tfguard</td><td>16 of 16</td><td>0</td></tr>
+<tr><td>Checkov</td><td>10 of 16</td><td>1</td></tr>
+</table></div>
+<p class="soft" style="margin-top:12px">Measured on the 20 examples above, counted per example and check. The same author wrote the examples and the checks, so expect lower results on other code. Checkov covers far more kinds of mistakes. All 19 fixes passed a second scan.</p>
+</main>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.29.3/full/pyodide.js" integrity="sha384-Hcsv6LxK5rH9vVB+a/+cLJZR3kIIM2Y851r6waxy+9JInvSROiD1bTMk748pYdat" crossorigin="anonymous"></script>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text ?? ""; if (cls) e.className = cls; return e; };
+let py, data;
+
+const title = name => { const [kind, rest] = name.split("/"); const t = rest.slice(3).replaceAll("_", " ").replace(/\b(ssh|sql|vm|https|db)\b/g, s => s.toUpperCase()); return t[0].toUpperCase() + t.slice(1); };
+
+function check(plan, source) {
+  py.globals.set("plan_text", plan);
+  py.globals.set("source_json", source ? JSON.stringify(source) : "");
+  return JSON.parse(py.runPython("run(plan_text, source_json)"));
+}
+
+function show(out) {
+  const blocked = out.result === "block";
+  $("verdict").textContent = blocked ? "Blocked" : "Passed";
+  $("verdict").className = out.result;
+  $("note").textContent = `Highest risk ${out.highest_score} of 100. The limit is ${out.threshold}.` + (out.items.length ? "" : " No problems found by the five checks.");
+  $("findings").replaceChildren(...out.items.map(i => {
+    const box = el("div", "", "finding"), row = el("div", "", "row"), bar = el("div", "", "bar" + (i.score >= out.threshold ? " over" : "")), fill = el("i");
+    row.append(el("h3", i.title), el("span", `${i.score} ${i.level}`, "score"));
+    fill.style.width = i.score + "%"; bar.append(fill);
+    const where = el("p"); i.resources.forEach((r, n) => { if (n) where.append(", "); where.append(el("code", r)); });
+    box.append(row, bar, el("p", i.summary), where);
+    if (i.advice) box.append(el("p", "Fix: " + i.advice));
+    return box;
+  }));
+  if (out.not_checked.length) { const box = el("div", "", "finding"); box.append(el("h3", "Not checked"), ...out.not_checked.map(n => el("p", n))); $("findings").append(box); }
+}
+
+function example() {
+  const e = data.examples[$("example").value], f = e.fixes;
+  show(check(e.plan, e.source));
+  $("fixcard").hidden = !f;
+  if (f) $("fixtext").textContent = `${f.passed} of ${f.tried} problems gone. Highest risk is now ${f.score_after}.`;
+  $("codecard").hidden = false;
+  $("code").textContent = Object.entries(e.source).map(([n, t]) => `# ${n}\n${t}`).join("\n");
+}
+
+$("example").onchange = example;
+$("run").onclick = () => {
+  $("fixcard").hidden = $("codecard").hidden = true;
+  try { show(check($("own").value)); }
+  catch (error) {
+    $("verdict").textContent = "Could not read that plan"; $("verdict").className = "block";
+    $("note").textContent = "Paste the full output of terraform show -json."; $("findings").replaceChildren(); console.error(error);
+  }
+  $("verdict").scrollIntoView({ block: "center" });
+};
+
+(async () => {
+  try {
+    [py, data] = await Promise.all([loadPyodide(), fetch("data.json").then(r => { if (!r.ok) throw Error(r.status); return r.json(); })]);
+    py.globals.set("package_json", JSON.stringify(data.package));
+    py.runPython(`
+import json, shutil, sys
+from pathlib import Path
+for name, text in json.loads(package_json).items():
+    file = Path("/app/tfguard") / name
+    file.parent.mkdir(parents=True, exist_ok=True)
+    file.write_text(text, "utf-8")
+sys.path.insert(0, "/app")
+from tfguard import cli, fixes, report, risk
+
+def run(plan_text, source_json):
+    data, source = json.loads(plan_text), None
+    if not isinstance(data, dict) or "planned_values" not in data:
+        raise ValueError("not a Terraform plan")
+    if source_json:
+        shutil.rmtree("/source", ignore_errors=True)
+        for name, text in json.loads(source_json).items():
+            file = Path("/source") / name
+            file.parent.mkdir(parents=True, exist_ok=True)
+            file.write_text(text, "utf-8")
+        source = fixes.Source("/source")
+    _, _, ranked, notes = cli.scan(data, source)
+    blocked = max((i.score for i in ranked), default=0) >= risk.THRESHOLD
+    return json.dumps(report.as_json(ranked, notes, blocked, risk.THRESHOLD))
+`);
+    for (const [kind, text] of [["unsafe", "Unsafe"], ["safe", "Safe"]]) {
+      const group = document.createElement("optgroup"); group.label = text;
+      Object.keys(data.examples).filter(n => n.startsWith(kind + "/")).forEach(n => group.append(new Option(title(n), n)));
+      $("example").append(group);
+    }
+    $("example").value = "unsafe/10_vm_takeover_chain";
+    example();
+    $("example").disabled = $("run").disabled = false;
+  } catch (error) {
+    $("verdict").textContent = "The demo could not load"; $("verdict").className = "block";
+    $("note").textContent = "Check your connection and reload the page. The code and saved results are on GitHub."; console.error(error);
+  }
+})();
+</script>
+</html>
