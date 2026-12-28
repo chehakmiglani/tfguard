@@ -7,6 +7,7 @@ from conftest import ROOT, make_plan, ref, rule
 
 from tfguard import cli, fixes, hcl, terraform
 from tfguard.plan import Plan
+from tfguard.offline import for_version
 
 TRICKY = '''# resource "a" "b" { not = "real" }
 resource "a" "b" {
@@ -116,6 +117,20 @@ def test_placeholders_match_the_type_and_skip_given_values(folder, tmp_path, mon
     assert terraform.missing_variables(src, [tmp_path / "v.tfvars"]) == {
         "text": "Offline-Dummy-1", "count_": "1", "flag": "false", "items": "[]", "tags": "{}",
         "untyped": "Offline-Dummy-1"}
+
+
+def test_labels_without_quotes_are_parsed():
+    block, = hcl.parse('resource azurerm_subnet main {\n  name = "a"\n}\n')
+    assert (block.type, block.labels, block.attr("name").name) == ("resource", ["azurerm_subnet", "main"], "name")
+
+
+def test_offline_settings_follow_the_provider_version():
+    lock = 'provider "registry.terraform.io/hashicorp/azurerm" {\n  version     = "%s"\n}'
+    assert for_version(lock % "3.117.1")["ARM_PROVIDER_ENHANCED_VALIDATION"] == "false"
+    assert for_version(lock % "3.117.1")["ARM_RESOURCE_PROVIDER_REGISTRATIONS"] is None
+    assert "ARM_RESOURCE_PROVIDER_REGISTRATIONS" not in for_version(lock % "4.20.0")
+    assert for_version(lock % "4.20.0")["ARM_PROVIDER_ENHANCED_VALIDATION_LOCATIONS"] is None
+    assert for_version(lock % "5.16.0") == for_version("") == {}
 
 
 def test_missing_terraform_is_a_clear_error(monkeypatch):

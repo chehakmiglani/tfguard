@@ -142,6 +142,9 @@ def parse(text, start=0, end=None, m=None):
                 k = _string_end(m, j)
                 labels.append(text[j + 1:k - 1])
                 j = k
+            elif j < end and (word := _IDENT.match(m, j)):   # labels may be written without quotes
+                labels.append(word.group())
+                j = word.end()
             else:
                 break
         if j < end and m[j] == "{":

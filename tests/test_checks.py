@@ -98,6 +98,8 @@ def test_permission_scopes():
     ("password_wo", "abc", True), ("password", "", False), ("password", None, False),
     ("disable_password_authentication", "false", False), ("secret_name", "db", False),
     ("key_vault_secret_id", "https://kv/secrets/x", False), ("token_url", "https://a/b", False),
+    ("client_secret", "<client-secret>", False), ("connection_string", "Server=s;Integrated Security=SSPI", False),
+    ("connection_string", "AccountName=a;AccountKey=abcdefgh", True),
     ("API_TOKEN", "@Microsoft.KeyVault(SecretUri=x)", False), ("public_key", "ssh-rsa AAAA", False),
 ])
 def test_secret_names_and_values(key, value, expected):
@@ -108,6 +110,15 @@ def test_variable_default_counts_only_when_it_is_or_fills_a_password():
     server = ("azurerm_mssql_server.s", {}, {"administrator_login_password": ref("var.x"), "name": ref("var.y")})
     ids = [f.address for f in found(server, variables={"x": {"default": "abc"}, "y": {"default": "abc"}})]
     assert ids == ["var.x"]
+
+
+def test_connection_string_without_a_password_is_quiet():
+    """Seen in Microsoft's 101-app-service-app-deploy."""
+    app = ("azurerm_app_service.a", {}, {"connection_string": [{"name": ref("var.n"), "value": ref("var.v")}]})
+    assert not found(app, variables={"n": {"default": "Database"}, "v": {"default": "Server=s;Integrated Security=SSPI"}})
+    assert found(app, variables={"v": {"default": "Server=s;User=u;Password=abcdef1"}})[0].address == "var.v"
+    nested = ("azurerm_linux_virtual_machine_scale_set.v", {}, {"os_profile": [{"admin_password": ref("var.x")}]})
+    assert [f.address for f in found(nested, variables={"x": {"default": "abc"}})] == ["var.x"]
 
 
 def test_unrelated_findings_are_not_joined():

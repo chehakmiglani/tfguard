@@ -6,6 +6,8 @@ Checks a Terraform plan for five Azure mistakes, ranks them by how they combine,
 Terraform plan → JSON → five checks → risk score → fix on a copy → scan again → pass or block
 ```
 
+**[Try it in your browser](https://chehakmiglani.github.io/tfguard/)**. The page runs these checks locally and uploads nothing. Rebuild it with `python scripts/build_site.py OUT_FOLDER`.
+
 ## Use
 
 Needs Python 3.11+ and Terraform.
@@ -89,7 +91,23 @@ python scripts/examples.py fixes
 python scripts/measure.py          # set TFGUARD_CHECKOV to a Python with Checkov to compare
 ```
 
-The same person wrote the examples and the checks, so a perfect score here shows the checks do what was intended. It does not predict results on other code.
+The same person wrote the examples and the checks, so a perfect score here shows the checks do what was intended. It does not predict results on other code. For that there is a second test.
+
+### On code by other people
+
+[Microsoft's Azure quickstarts](https://github.com/Azure/terraform) at commit `0206a46`, 154 folders, planned offline on GitHub's machines on 2026-12-28 (`results/outside.json`, `.github/workflows/outside.yml`):
+
+| | First run | After fixing tfguard |
+|---|---|---|
+| Folders planned and scanned | 36 | 129 |
+| Problems reported | 4 | 38, in 34 folders |
+| Folders that would be blocked | 1 | 18 |
+
+- All 38 were compared with the source and are real settings. 20 of them are low-risk advice (score 25) about a provider default.
+- All 38 fixes passed the second scan, with no new problems.
+- A run in between raised 3 false alarms, all in `101-app-service-app-deploy`: a connection string's name, its type, and a value without a password. They are fixed and tested, so the current count of 0 is not an untuned result.
+- 25 folders were not planned. Most read existing Azure resources, which needs a real login. The rest no longer work with current providers or need specific input values.
+- These are teaching samples, and often open on purpose. The risk is copying them into a real system.
 
 ## Limits
 
