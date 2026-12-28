@@ -2,9 +2,6 @@
 name: outside-code
 on:
   workflow_dispatch:
-  push:
-    branches: [feature/website]
-    paths: [scripts/outside.py, "tfguard/**", .github/workflows/outside.yml]
 permissions:
   contents: read
 concurrency:

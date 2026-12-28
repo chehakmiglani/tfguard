@@ -1,0 +1,1543 @@
+{
+ "repository": "Azure/terraform",
+ "commit": "0206a4628082679b55132736c7ffd83a4aa097b5",
+ "measured": "2026-12-28",
+ "results": [
+  {
+   "folder": "quickstart/101-aci-linuxcontainer-public-ip",
+   "seconds": 4.2,
+   "resources": 4,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-aks-access-keyvault",
+   "seconds": 5.3,
+   "resources": 8,
+   "highest_score": 60,
+   "findings": [
+    {
+     "check": "secret_in_code",
+     "score": 60,
+     "resources": [
+      "azurerm_key_vault_secret.example"
+     ],
+     "summary": "value is written as plain text, so anyone with the code can read it."
+    }
+   ],
+   "fixes": {
+    "tried": 1,
+    "passed": 1,
+    "introduced": []
+   }
+  },
+  {
+   "folder": "quickstart/101-aks-acr-auth",
+   "seconds": 7.7,
+   "resources": 7,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-aks-alb-controller",
+   "seconds": 8.7,
+   "resources": 8,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-aks-application-routing-gateway-api",
+   "seconds": 9.0,
+   "resources": 4,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-aks-automatic",
+   "seconds": 4.5,
+   "resources": 4,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-aks-automatic-azapi",
+   "seconds": 9.9,
+   "resources": 4,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-aks-automatic-custom-network",
+   "seconds": 4.5,
+   "resources": 10,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-aks-automatic-custom-network-azapi",
+   "seconds": 8.1,
+   "resources": 10,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-aks-automatic-private-custom-network",
+   "seconds": 5.6,
+   "resources": 10,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-aks-automatic-private-custom-network-azapi",
+   "seconds": 6.5,
+   "resources": 10,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-aks-cluster-windows",
+   "seconds": 5.4,
+   "resources": 8,
+   "highest_score": 60,
+   "findings": [
+    {
+     "check": "secret_in_code",
+     "score": 60,
+     "resources": [
+      "var.admin_password"
+     ],
+     "summary": "The default value of this variable is a password that anyone with the code can read."
+    }
+   ],
+   "fixes": {
+    "tried": 1,
+    "passed": 1,
+    "introduced": []
+   }
+  },
+  {
+   "folder": "quickstart/101-aks-defender-containers",
+   "seconds": 3.8,
+   "resources": 4,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-aks-entra-k8s-rbac",
+   "seconds": 4.1,
+   "not_planned": "retrieving Kubernetes Cluster (Subscription: \"00000000-0000-0000-0000-000000000000\" Resource Group Name: \"Offline-Dummy-1\" Kubernetes Cluster Name: \"Offline-Dum"
+  },
+  {
+   "folder": "quickstart/101-aks-entra-k8s-rbac/prequisite",
+   "seconds": 5.1,
+   "resources": 3,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-aks-extended-zones",
+   "seconds": 9.3,
+   "resources": 5,
+   "highest_score": 60,
+   "findings": [
+    {
+     "check": "secret_in_code",
+     "score": 60,
+     "resources": [
+      "var.admin_password"
+     ],
+     "summary": "The default value of this variable is a password that anyone with the code can read."
+    }
+   ],
+   "fixes": {
+    "tried": 1,
+    "passed": 1,
+    "introduced": []
+   }
+  },
+  {
+   "folder": "quickstart/101-aks-fleet-hubless",
+   "seconds": 5.3,
+   "resources": 4,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-aks-fleet-with-hub",
+   "seconds": 8.2,
+   "resources": 4,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-aks-network-isolated",
+   "seconds": 5.2,
+   "resources": 3,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-aks-network-policy-cilium",
+   "seconds": 4.6,
+   "resources": 2,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-aks-network-traffic",
+   "seconds": 3.7,
+   "resources": 14,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-aks-standard-lb-and-vmss",
+   "seconds": 4.0,
+   "resources": 4,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-aks-use-azure-policy",
+   "seconds": 3.3,
+   "not_planned": "reading Policy Set Definition (Display Name \"Kubernetes cluster pod security baseline standards for Linux-based workloads\"): loading Policy Set Definition List:"
+  },
+  {
+   "folder": "quickstart/101-analysis-services-create",
+   "seconds": 3.8,
+   "resources": 4,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-app-configuration-store-kv",
+   "seconds": 4.7,
+   "resources": 7,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-app-service-app-deploy",
+   "seconds": 4.4,
+   "resources": 6,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-app-service-backup",
+   "seconds": 6.8,
+   "resources": 10,
+   "highest_score": 25,
+   "findings": [
+    {
+     "check": "storage_public",
+     "score": 25,
+     "resources": [
+      "azurerm_storage_account.example"
+     ],
+     "summary": "No public container found, but the account lets anyone who manages it make one public. This is the provider's default."
+    }
+   ],
+   "fixes": {
+    "tried": 1,
+    "passed": 1,
+    "introduced": []
+   }
+  },
+  {
+   "folder": "quickstart/101-app-service-environment",
+   "seconds": 4.3,
+   "resources": 8,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-application-gateway",
+   "seconds": 4.6,
+   "resources": 16,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-attestation-provider",
+   "seconds": 5.1,
+   "resources": 6,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-authn-managed-identity",
+   "seconds": 5.3,
+   "not_planned": "retrieving Subscription (Subscription: \"00000000-0000-0000-0000-000000000000\"): unexpected status 400 (400 Bad Request) with error: InvalidSubscriptionId: The p"
+  },
+  {
+   "folder": "quickstart/101-azapi-eventhub-network-rules",
+   "seconds": 4.1,
+   "resources": 6,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-azapi-lab-services",
+   "seconds": 7.1,
+   "resources": 5,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-azfw-with-fwpolicy",
+   "seconds": 3.1,
+   "resources": 11,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-azure-ai-foundry",
+   "seconds": 8.5,
+   "resources": 9,
+   "highest_score": 25,
+   "findings": [
+    {
+     "check": "storage_public",
+     "score": 25,
+     "resources": [
+      "azurerm_storage_account.example"
+     ],
+     "summary": "No public container found, but the account lets anyone who manages it make one public. This is the provider's default."
+    }
+   ],
+   "fixes": {
+    "tried": 1,
+    "passed": 1,
+    "introduced": []
+   }
+  },
+  {
+   "folder": "quickstart/101-azure-api-management-create",
+   "seconds": 4.5,
+   "resources": 4,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-azure-api-management-create-with-api",
+   "seconds": 5.4,
+   "resources": 13,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-azure-automation",
+   "seconds": 3.9,
+   "not_planned": "retrieving Subscription (Subscription: \"00000000-0000-0000-0000-000000000000\"): unexpected status 400 (400 Bad Request) with error: InvalidSubscriptionId: The p"
+  },
+  {
+   "folder": "quickstart/101-azure-bastion-host",
+   "seconds": 4.8,
+   "resources": 6,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-azure-cognitive-search",
+   "seconds": 4.6,
+   "resources": 4,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-azure-container-app",
+   "seconds": 3.9,
+   "resources": 8,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-azure-container-registry",
+   "seconds": 3.3,
+   "resources": 4,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-azure-elastic-san-storage",
+   "seconds": 4.1,
+   "resources": 6,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-azure-expressroute",
+   "seconds": 7.0,
+   "resources": 10,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-azure-functions",
+   "seconds": 8.2,
+   "resources": 9,
+   "highest_score": 25,
+   "findings": [
+    {
+     "check": "storage_public",
+     "score": 25,
+     "resources": [
+      "azurerm_storage_account.example"
+     ],
+     "summary": "No public container found, but the account lets anyone who manages it make one public. This is the provider's default."
+    }
+   ],
+   "fixes": {
+    "tried": 1,
+    "passed": 1,
+    "introduced": []
+   }
+  },
+  {
+   "folder": "quickstart/101-azure-load-balancer-internal",
+   "seconds": 6.7,
+   "resources": 28,
+   "highest_score": 65,
+   "findings": [
+    {
+     "check": "ssh_open",
+     "score": 65,
+     "resources": [
+      "azurerm_network_security_group.example"
+     ],
+     "summary": "Rule 'ssh' lets the whole internet reach port 22 (22). It applies to a network in this plan, though no public IP address is visible here."
+    }
+   ],
+   "fixes": {
+    "tried": 1,
+    "passed": 1,
+    "introduced": []
+   }
+  },
+  {
+   "folder": "quickstart/101-azure-load-balancer-public",
+   "seconds": 5.5,
+   "resources": 21,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-azure-netapp-files",
+   "seconds": 4.6,
+   "resources": 8,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-azure-policy",
+   "seconds": 4.3,
+   "not_planned": "retrieving Subscription (Subscription: \"00000000-0000-0000-0000-000000000000\"): unexpected status 400 (400 Bad Request) with error: InvalidSubscriptionId: The p"
+  },
+  {
+   "folder": "quickstart/101-azure-recovery-services",
+   "seconds": 4.5,
+   "resources": 4,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-azure-storage-account",
+   "seconds": 4.4,
+   "resources": 4,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-azure-storage-actions-create-storage-task",
+   "seconds": 7.6,
+   "resources": 5,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-azure-virtual-desktop",
+   "seconds": 3.8,
+   "not_planned": "Finding user with UPN: \"avduser02@contoso.net\" with data.azuread_user.aad_user[\"avduser02@contoso.net\"], on rbac.tf line 1, in data \"azuread_user\" \"aad_user\": 1"
+  },
+  {
+   "folder": "quickstart/101-azure-virtual-desktop-anf",
+   "seconds": 3.1,
+   "not_planned": "Reference to undeclared resource on outputs.tf line 28, in output \"storage_account\": 28: value = azurerm_storage_account.storage.name A managed resource \"azurer"
+  },
+  {
+   "folder": "quickstart/101-backup-vm",
+   "seconds": 6.7,
+   "resources": 16,
+   "highest_score": 25,
+   "findings": [
+    {
+     "check": "storage_public",
+     "score": 25,
+     "resources": [
+      "azurerm_storage_account.my_storage_account"
+     ],
+     "summary": "No public container found, but the account lets anyone who manages it make one public. This is the provider's default."
+    }
+   ],
+   "fixes": {
+    "tried": 1,
+    "passed": 1,
+    "introduced": []
+   }
+  },
+  {
+   "folder": "quickstart/101-batch-account-with-storage",
+   "seconds": 6.1,
+   "resources": 6,
+   "highest_score": 25,
+   "findings": [
+    {
+     "check": "storage_public",
+     "score": 25,
+     "resources": [
+      "azurerm_storage_account.storage"
+     ],
+     "summary": "No public container found, but the account lets anyone who manages it make one public. This is the provider's default."
+    }
+   ],
+   "fixes": {
+    "tried": 1,
+    "passed": 1,
+    "introduced": []
+   }
+  },
+  {
+   "folder": "quickstart/101-batch-pools-with-job",
+   "seconds": 7.1,
+   "resources": 9,
+   "highest_score": 25,
+   "findings": [
+    {
+     "check": "storage_public",
+     "score": 25,
+     "resources": [
+      "azurerm_storage_account.example"
+     ],
+     "summary": "No public container found, but the account lets anyone who manages it make one public. This is the provider's default."
+    }
+   ],
+   "fixes": {
+    "tried": 1,
+    "passed": 1,
+    "introduced": []
+   }
+  },
+  {
+   "folder": "quickstart/101-batch-pools-with-start-task",
+   "seconds": 6.1,
+   "resources": 9,
+   "highest_score": 25,
+   "findings": [
+    {
+     "check": "storage_public",
+     "score": 25,
+     "resources": [
+      "azurerm_storage_account.example"
+     ],
+     "summary": "No public container found, but the account lets anyone who manages it make one public. This is the provider's default."
+    }
+   ],
+   "fixes": {
+    "tried": 1,
+    "passed": 1,
+    "introduced": []
+   }
+  },
+  {
+   "folder": "quickstart/101-cdn-with-custom-origin",
+   "seconds": 4.2,
+   "resources": 6,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-cognitive-services-account",
+   "seconds": 4.7,
+   "resources": 4,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-confidential-ledger",
+   "seconds": 3.5,
+   "resources": 4,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-cosmos-db-aad-rbac",
+   "seconds": 5.2,
+   "resources": 8,
+   "highest_score": 65,
+   "findings": [
+    {
+     "check": "database_public",
+     "score": 65,
+     "resources": [
+      "azurerm_cosmosdb_account.example"
+     ],
+     "summary": "Every network can reach this Cosmos DB account, so a leaked key is enough to read it."
+    }
+   ],
+   "fixes": {
+    "tried": 1,
+    "passed": 1,
+    "introduced": []
+   }
+  },
+  {
+   "folder": "quickstart/101-cosmos-db-analyticalstore",
+   "seconds": 4.4,
+   "resources": 6,
+   "highest_score": 65,
+   "findings": [
+    {
+     "check": "database_public",
+     "score": 65,
+     "resources": [
+      "azurerm_cosmosdb_account.example"
+     ],
+     "summary": "Every network can reach this Cosmos DB account, so a leaked key is enough to read it."
+    }
+   ],
+   "fixes": {
+    "tried": 1,
+    "passed": 1,
+    "introduced": []
+   }
+  },
+  {
+   "folder": "quickstart/101-cosmos-db-autoscale",
+   "seconds": 4.9,
+   "resources": 6,
+   "highest_score": 65,
+   "findings": [
+    {
+     "check": "database_public",
+     "score": 65,
+     "resources": [
+      "azurerm_cosmosdb_account.example"
+     ],
+     "summary": "Every network can reach this Cosmos DB account, so a leaked key is enough to read it."
+    }
+   ],
+   "fixes": {
+    "tried": 1,
+    "passed": 1,
+    "introduced": []
+   }
+  },
+  {
+   "folder": "quickstart/101-cosmos-db-azure-container-instance",
+   "seconds": 6.1,
+   "resources": 5,
+   "highest_score": 65,
+   "findings": [
+    {
+     "check": "database_public",
+     "score": 65,
+     "resources": [
+      "azurerm_cosmosdb_account.vote_cosmos_db"
+     ],
+     "summary": "Every network can reach this Cosmos DB account, so a leaked key is enough to read it."
+    }
+   ],
+   "fixes": {
+    "tried": 1,
+    "passed": 1,
+    "introduced": []
+   }
+  },
+  {
+   "folder": "quickstart/101-cosmos-db-free-tier",
+   "seconds": 6.1,
+   "resources": 5,
+   "highest_score": 65,
+   "findings": [
+    {
+     "check": "database_public",
+     "score": 65,
+     "resources": [
+      "azurerm_cosmosdb_account.example"
+     ],
+     "summary": "Every network can reach this Cosmos DB account, so a leaked key is enough to read it."
+    }
+   ],
+   "fixes": {
+    "tried": 1,
+    "passed": 1,
+    "introduced": []
+   }
+  },
+  {
+   "folder": "quickstart/101-cosmos-db-manualscale",
+   "seconds": 7.1,
+   "resources": 5,
+   "highest_score": 65,
+   "findings": [
+    {
+     "check": "database_public",
+     "score": 65,
+     "resources": [
+      "azurerm_cosmosdb_account.example"
+     ],
+     "summary": "Every network can reach this Cosmos DB account, so a leaked key is enough to read it."
+    }
+   ],
+   "fixes": {
+    "tried": 1,
+    "passed": 1,
+    "introduced": []
+   }
+  },
+  {
+   "folder": "quickstart/101-cosmos-db-serverside-functionality",
+   "seconds": 6.0,
+   "resources": 8,
+   "highest_score": 65,
+   "findings": [
+    {
+     "check": "database_public",
+     "score": 65,
+     "resources": [
+      "azurerm_cosmosdb_account.example"
+     ],
+     "summary": "Every network can reach this Cosmos DB account, so a leaked key is enough to read it."
+    }
+   ],
+   "fixes": {
+    "tried": 1,
+    "passed": 1,
+    "introduced": []
+   }
+  },
+  {
+   "folder": "quickstart/101-data-factory",
+   "seconds": 4.4,
+   "resources": 4,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-databricks-cmk-dbfs",
+   "seconds": 4.7,
+   "resources": 11,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-ddos-protection-plan",
+   "seconds": 3.4,
+   "resources": 6,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-devtest-labs",
+   "seconds": 3.8,
+   "resources": 7,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-dns-private-resolver",
+   "seconds": 3.8,
+   "resources": 5,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-dns-private-zone",
+   "seconds": 3.5,
+   "resources": 16,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-dns_zone",
+   "seconds": 4.7,
+   "resources": 5,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-firewall-standard",
+   "seconds": 4.5,
+   "resources": 8,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-firmware-analysis",
+   "seconds": 10.3,
+   "resources": 4,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-front-door-classic",
+   "seconds": 4.4,
+   "resources": 4,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-front-door-premium-storage-blobs-private-link",
+   "seconds": 5.7,
+   "resources": 15,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-front-door-standard-premium",
+   "seconds": 4.4,
+   "resources": 11,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-health-model",
+   "seconds": 9.8,
+   "resources": 13,
+   "highest_score": 25,
+   "findings": [
+    {
+     "check": "storage_public",
+     "score": 25,
+     "resources": [
+      "azurerm_storage_account.example"
+     ],
+     "summary": "No public container found, but the account lets anyone who manages it make one public. This is the provider's default."
+    }
+   ],
+   "fixes": {
+    "tried": 1,
+    "passed": 1,
+    "introduced": []
+   }
+  },
+  {
+   "folder": "quickstart/101-key-vault-key",
+   "seconds": 3.7,
+   "resources": 6,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-machine-learning",
+   "seconds": 3.8,
+   "resources": 11,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-managed-instance",
+   "seconds": 3.0,
+   "resources": 10,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-managed-lustre-create-filesystem",
+   "seconds": 4.5,
+   "resources": 8,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-nat-gateway-create",
+   "seconds": 9.8,
+   "resources": 18,
+   "highest_score": 80,
+   "findings": [
+    {
+     "check": "ssh_open",
+     "score": 80,
+     "resources": [
+      "azurerm_network_security_group.my_terraform_nsg"
+     ],
+     "summary": "Rule 'SSH' lets the whole internet reach port 22 (22). It applies to a machine with a public IP address."
+    },
+    {
+     "check": "storage_public",
+     "score": 25,
+     "resources": [
+      "azurerm_storage_account.my_storage_account"
+     ],
+     "summary": "No public container found, but the account lets anyone who manages it make one public. This is the provider's default."
+    }
+   ],
+   "fixes": {
+    "tried": 2,
+    "passed": 2,
+    "introduced": []
+   }
+  },
+  {
+   "folder": "quickstart/101-nat-gateway-v2-create",
+   "seconds": 7.4,
+   "resources": 14,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-network-watcher-vnet-flow-logs",
+   "seconds": 3.8,
+   "not_planned": "Invalid value for variable on variables.tf line 13: 13: variable \"virtual_network_id\" { \u251c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500 \u2502 var.virtual_network_id is \"Offline-Dummy-1\" The virt"
+  },
+  {
+   "folder": "quickstart/101-notification-hub",
+   "seconds": 4.4,
+   "resources": 6,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-resource-group",
+   "seconds": 5.1,
+   "resources": 2,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-sql-database",
+   "seconds": 3.9,
+   "resources": 6,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-sql-security-alert-policy",
+   "seconds": 3.8,
+   "resources": 6,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-standard-service-endpoint-storage",
+   "seconds": 7.0,
+   "resources": 21,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-storage-account-with-static-website",
+   "seconds": 4.8,
+   "resources": 5,
+   "highest_score": 25,
+   "findings": [
+    {
+     "check": "storage_public",
+     "score": 25,
+     "resources": [
+      "azurerm_storage_account.storage_account"
+     ],
+     "summary": "No public container found, but the account lets anyone who manages it make one public. This is the provider's default."
+    }
+   ],
+   "fixes": {
+    "tried": 1,
+    "passed": 1,
+    "introduced": []
+   }
+  },
+  {
+   "folder": "quickstart/101-storage-static-website",
+   "seconds": 6.4,
+   "resources": 3,
+   "highest_score": 25,
+   "findings": [
+    {
+     "check": "storage_public",
+     "score": 25,
+     "resources": [
+      "azurerm_storage_account.default"
+     ],
+     "summary": "No public container found, but the account lets anyone who manages it make one public. This is the provider's default."
+    }
+   ],
+   "fixes": {
+    "tried": 1,
+    "passed": 1,
+    "introduced": []
+   }
+  },
+  {
+   "folder": "quickstart/101-stream-analytics-job",
+   "seconds": 4.0,
+   "resources": 4,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-synapse",
+   "seconds": 8.4,
+   "resources": 10,
+   "highest_score": 25,
+   "findings": [
+    {
+     "check": "storage_public",
+     "score": 25,
+     "resources": [
+      "azurerm_storage_account.default"
+     ],
+     "summary": "No public container found, but the account lets anyone who manages it make one public. This is the provider's default."
+    }
+   ],
+   "fixes": {
+    "tried": 1,
+    "passed": 1,
+    "introduced": []
+   }
+  },
+  {
+   "folder": "quickstart/101-traffic-manager-external-endpoint",
+   "seconds": 4.3,
+   "resources": 7,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-virtual-network-create-two-subnets",
+   "seconds": 4.3,
+   "resources": 5,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-virtual-network-manager-create-management-group-scope",
+   "seconds": 5.3,
+   "not_planned": "retrieving Subscription (Subscription: \"00000000-0000-0000-0000-000000000000\"): subscriptions.Client#Get: Failure responding to request: StatusCode=400 -- Origi"
+  },
+  {
+   "folder": "quickstart/101-virtual-network-manager-create-mesh",
+   "seconds": 3.5,
+   "not_planned": "retrieving Subscription (Subscription: \"00000000-0000-0000-0000-000000000000\"): unexpected status 400 (400 Bad Request) with error: InvalidSubscriptionId: The p"
+  },
+  {
+   "folder": "quickstart/101-virtual-network-public-ip",
+   "seconds": 3.4,
+   "resources": 8,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-virtual-network-public-ip-prefix",
+   "seconds": 3.9,
+   "resources": 13,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-vm-auto-shutdown",
+   "seconds": 4.9,
+   "resources": 18,
+   "highest_score": 25,
+   "findings": [
+    {
+     "check": "storage_public",
+     "score": 25,
+     "resources": [
+      "azurerm_storage_account.my_storage_account"
+     ],
+     "summary": "No public container found, but the account lets anyone who manages it make one public. This is the provider's default."
+    }
+   ],
+   "fixes": {
+    "tried": 1,
+    "passed": 1,
+    "introduced": []
+   }
+  },
+  {
+   "folder": "quickstart/101-vm-cluster-linux",
+   "seconds": 6.7,
+   "resources": 22,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-vm-cluster-windows",
+   "seconds": 0.6,
+   "not_planned": "Module not found on main.tf line 32: 32: module \"windows_server\" { Module \"windows_server\" (from main.tf:32) cannot be found in the module registry at registry."
+  },
+  {
+   "folder": "quickstart/101-vm-with-infrastructure",
+   "seconds": 10.2,
+   "resources": 14,
+   "highest_score": 80,
+   "findings": [
+    {
+     "check": "ssh_open",
+     "score": 80,
+     "resources": [
+      "azurerm_network_security_group.my_terraform_nsg"
+     ],
+     "summary": "Rule 'SSH' lets the whole internet reach port 22 (22). It applies to a machine with a public IP address."
+    },
+    {
+     "check": "storage_public",
+     "score": 25,
+     "resources": [
+      "azurerm_storage_account.my_storage_account"
+     ],
+     "summary": "No public container found, but the account lets anyone who manages it make one public. This is the provider's default."
+    }
+   ],
+   "fixes": {
+    "tried": 2,
+    "passed": 2,
+    "introduced": []
+   }
+  },
+  {
+   "folder": "quickstart/101-web-app-linux-container",
+   "seconds": 4.3,
+   "resources": 4,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-web-app-linux-java",
+   "seconds": 4.3,
+   "resources": 4,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-web-app-windows-dotnet",
+   "seconds": 4.6,
+   "resources": 4,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-web-application-firewall",
+   "seconds": 4.1,
+   "resources": 7,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/101-windows-vm-with-iis-server",
+   "seconds": 5.2,
+   "resources": 13,
+   "highest_score": 25,
+   "findings": [
+    {
+     "check": "storage_public",
+     "score": 25,
+     "resources": [
+      "azurerm_storage_account.my_storage_account"
+     ],
+     "summary": "No public container found, but the account lets anyone who manages it make one public. This is the provider's default."
+    }
+   ],
+   "fixes": {
+    "tried": 1,
+    "passed": 1,
+    "introduced": []
+   }
+  },
+  {
+   "folder": "quickstart/201-aks-acr-identity",
+   "seconds": 3.3,
+   "not_planned": "retrieving Subscription (Subscription: \"00000000-0000-0000-0000-000000000000\"): unexpected status 400 (400 Bad Request) with error: InvalidSubscriptionId: The p"
+  },
+  {
+   "folder": "quickstart/201-aks-clusters-fleet-manager-azapi",
+   "seconds": 6.2,
+   "resources": 11,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/201-aks-fleet-managed-namespaces",
+   "seconds": 6.6,
+   "not_planned": "unexpected status 400 (400 Bad Request) with error: InvalidSubscriptionId: The provided subscription identifier '00000000-0000-0000-0000-000000000000' is malfor"
+  },
+  {
+   "folder": "quickstart/201-aks-fleet-update-automation",
+   "seconds": 8.3,
+   "resources": 4,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/201-aks-fleet-update-strategy",
+   "seconds": 5.5,
+   "resources": 4,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/201-aks-helm",
+   "seconds": 9.6,
+   "not_planned": "The terraform-provider-helm_v2.9.0_x5 plugin crashed! This is always indicative of a bug within the plugin. It would be immensely helpful if you could report th"
+  },
+  {
+   "folder": "quickstart/201-aks-log-analytics",
+   "seconds": 3.6,
+   "not_planned": "retrieving Subscription (Subscription: \"00000000-0000-0000-0000-000000000000\"): unexpected status 400 (400 Bad Request) with error: InvalidSubscriptionId: The p"
+  },
+  {
+   "folder": "quickstart/201-aks-rbac-dashboard-admin",
+   "seconds": 5.0,
+   "not_planned": "retrieving Subscription (Subscription: \"00000000-0000-0000-0000-000000000000\"): unexpected status 400 (400 Bad Request) with error: InvalidSubscriptionId: The p"
+  },
+  {
+   "folder": "quickstart/201-azfw-multi-addresses",
+   "seconds": 4.2,
+   "resources": 22,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/201-azfw-with-avzones",
+   "seconds": 5.4,
+   "resources": 24,
+   "highest_score": 25,
+   "findings": [
+    {
+     "check": "storage_public",
+     "score": 25,
+     "resources": [
+      "azurerm_storage_account.sa"
+     ],
+     "summary": "No public container found, but the account lets anyone who manages it make one public. This is the provider's default."
+    }
+   ],
+   "fixes": {
+    "tried": 1,
+    "passed": 1,
+    "introduced": []
+   }
+  },
+  {
+   "folder": "quickstart/201-azfw-with-ipgroups",
+   "seconds": 7.9,
+   "resources": 29,
+   "highest_score": 80,
+   "findings": [
+    {
+     "check": "ssh_open",
+     "score": 80,
+     "resources": [
+      "azurerm_network_security_group.vm_jump_nsg"
+     ],
+     "summary": "Rule 'Allow-SSH' lets the whole internet reach port 22 (22). It applies to a machine with a public IP address."
+    },
+    {
+     "check": "storage_public",
+     "score": 25,
+     "resources": [
+      "azurerm_storage_account.sa"
+     ],
+     "summary": "No public container found, but the account lets anyone who manages it make one public. This is the provider's default."
+    }
+   ],
+   "fixes": {
+    "tried": 2,
+    "passed": 2,
+    "introduced": []
+   }
+  },
+  {
+   "folder": "quickstart/201-azfw-with-secure-hub",
+   "seconds": 3.4,
+   "resources": 25,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/201-azure-pipelines-ci-cd",
+   "seconds": 0.6,
+   "resources": 0,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/201-confidential-os-disk",
+   "seconds": 4.3,
+   "not_planned": "retrieving: unexpected status 400 (400 Bad Request) with error: InvalidSubscriptionId: The provided subscription identifier '00000000-0000-0000-0000-00000000000"
+  },
+  {
+   "folder": "quickstart/201-confidential-vm",
+   "seconds": 5.7,
+   "resources": 12,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/201-confidential-vmss",
+   "seconds": 4.3,
+   "resources": 6,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/201-ddos-protection-azfw",
+   "seconds": 4.3,
+   "resources": 18,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/201-function-app",
+   "seconds": 5.6,
+   "resources": 5,
+   "highest_score": 25,
+   "findings": [
+    {
+     "check": "storage_public",
+     "score": 25,
+     "resources": [
+      "azurerm_storage_account.default"
+     ],
+     "summary": "No public container found, but the account lets anyone who manages it make one public. This is the provider's default."
+    }
+   ],
+   "fixes": {
+    "tried": 1,
+    "passed": 1,
+    "introduced": []
+   }
+  },
+  {
+   "folder": "quickstart/201-function-app-key-vault-ref",
+   "seconds": 4.5,
+   "resources": 8,
+   "highest_score": 25,
+   "findings": [
+    {
+     "check": "storage_public",
+     "score": 25,
+     "resources": [
+      "azurerm_storage_account.default"
+     ],
+     "summary": "No public container found, but the account lets anyone who manages it make one public. This is the provider's default."
+    }
+   ],
+   "fixes": {
+    "tried": 1,
+    "passed": 1,
+    "introduced": []
+   }
+  },
+  {
+   "folder": "quickstart/201-iot-hub-with-device-provisioning-service",
+   "seconds": 3.1,
+   "not_planned": "Missing required argument on main.tf line 44, in resource \"azurerm_eventhub\" \"my_terraform_eventhub\": 44: resource \"azurerm_eventhub\" \"my_terraform_eventhub\" {"
+  },
+  {
+   "folder": "quickstart/201-k8s-cluster-with-aks-applicationgateway-ingress",
+   "seconds": 4.0,
+   "resources": 10,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/201-k8s-cluster-with-tf-and-aks",
+   "seconds": 4.9,
+   "resources": 8,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/201-machine-learning-moderately-secure",
+   "seconds": 6.2,
+   "resources": 53,
+   "highest_score": 60,
+   "findings": [
+    {
+     "check": "secret_in_code",
+     "score": 60,
+     "resources": [
+      "var.dsvm_host_password"
+     ],
+     "summary": "The default value of this variable is a password that anyone with the code can read."
+    }
+   ],
+   "fixes": {
+    "tried": 1,
+    "passed": 1,
+    "introduced": []
+   }
+  },
+  {
+   "folder": "quickstart/201-mysql-fs-db",
+   "seconds": 4.0,
+   "resources": 10,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/201-postgresql-fs-db",
+   "seconds": 6.7,
+   "resources": 11,
+   "highest_score": 65,
+   "findings": [
+    {
+     "check": "ssh_open",
+     "score": 65,
+     "resources": [
+      "azurerm_network_security_group.default"
+     ],
+     "summary": "Rule 'test123' lets the whole internet reach port 22 (*). It applies to a network in this plan, though no public IP address is visible here."
+    }
+   ],
+   "fixes": {
+    "tried": 1,
+    "passed": 1,
+    "introduced": []
+   }
+  },
+  {
+   "folder": "quickstart/201-private-link-iothub-builtin-endpoint",
+   "seconds": 4.3,
+   "resources": 16,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/201-private-link-sql-database",
+   "seconds": 7.8,
+   "resources": 25,
+   "highest_score": 80,
+   "findings": [
+    {
+     "check": "ssh_open",
+     "score": 80,
+     "resources": [
+      "azurerm_network_security_group.my_terraform_nsg"
+     ],
+     "summary": "Rule 'SSH' lets the whole internet reach port 22 (22). It applies to a machine with a public IP address."
+    },
+    {
+     "check": "storage_public",
+     "score": 25,
+     "resources": [
+      "azurerm_storage_account.my_storage_account"
+     ],
+     "summary": "No public container found, but the account lets anyone who manages it make one public. This is the provider's default."
+    }
+   ],
+   "fixes": {
+    "tried": 2,
+    "passed": 2,
+    "introduced": []
+   }
+  },
+  {
+   "folder": "quickstart/201-synapse-secure",
+   "seconds": 0.6,
+   "not_planned": "Terraform encountered problems during initialisation, including problems with the configuration, described below. The Terraform configuration must be valid befo"
+  },
+  {
+   "folder": "quickstart/201-vm-disk-encryption-extension",
+   "seconds": 5.0,
+   "resources": 12,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/201-vmss-disk-encryption-extension",
+   "seconds": 3.2,
+   "resources": 10,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/201-vmss-jumpbox",
+   "seconds": 4.1,
+   "resources": 14,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/201-vmss-packer-jumpbox",
+   "seconds": 4.8,
+   "not_planned": "resources.GroupsClient#Get: Failure responding to request: StatusCode=400 -- Original Error: autorest/azure: Service returned an error. Status=400 Code=\"Invalid"
+  },
+  {
+   "folder": "quickstart/201-vmss-packer-jumpbox/packer_image_resource_group",
+   "seconds": 5.0,
+   "resources": 2,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/201-web-app-docker-acr",
+   "seconds": 3.6,
+   "not_planned": "retrieving Subscription (Subscription: \"00000000-0000-0000-0000-000000000000\"): unexpected status 400 (400 Bad Request) with error: InvalidSubscriptionId: The p"
+  },
+  {
+   "folder": "quickstart/201-web-app-postgres-keyvault",
+   "seconds": 4.9,
+   "resources": 7,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/202-machine-learning-moderately-secure-existing-VNet",
+   "seconds": 4.9,
+   "not_planned": "retrieving Subnet (Subscription: \"00000000-0000-0000-0000-000000000000\" Resource Group Name: \"Offline-Dummy-1\" Virtual Network Name: \"Offline-Dummy-1\" Subnet Na"
+  },
+  {
+   "folder": "quickstart/202-machine-learning-moderately-secure-existing-VNet/prequisite",
+   "seconds": 4.3,
+   "resources": 18,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/301-aks-enterprise",
+   "seconds": 0.7,
+   "not_planned": "Invalid quoted type constraints on variables.tf line 75, in variable \"ingress_load_balancer_ip\": 75: type = \"string\" Terraform 0.11 and earlier required type co"
+  },
+  {
+   "folder": "quickstart/301-aks-private-cluster",
+   "seconds": 3.1,
+   "not_planned": "Invalid function argument on aks.tf line 33, in resource \"azurerm_kubernetes_cluster\" \"k8s\": 33: key_data = \"${file(\"${var.ssh_public_key}\")}\" \u251c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500"
+  },
+  {
+   "folder": "quickstart/301-hub-spoke",
+   "seconds": 4.8,
+   "resources": 52,
+   "highest_score": 80,
+   "findings": [
+    {
+     "check": "ssh_open",
+     "score": 80,
+     "resources": [
+      "azurerm_network_security_group.onprem-nsg"
+     ],
+     "summary": "Rule 'SSH' lets the whole internet reach port 22 (22). It applies to a machine with a public IP address."
+    }
+   ],
+   "fixes": {
+    "tried": 1,
+    "passed": 1,
+    "introduced": []
+   }
+  },
+  {
+   "folder": "quickstart/301-machine-learning-hub-spoke-secure",
+   "seconds": 5.0,
+   "resources": 74,
+   "highest_score": 0,
+   "findings": []
+  },
+  {
+   "folder": "quickstart/301-nat-gateway-hub-spoke-firewall",
+   "seconds": 3.1,
+   "not_planned": "\"admin_ssh_key.0.public_key\" is not a complete SSH2 Public Key with azurerm_linux_virtual_machine.main, on main.tf line 227, in resource \"azurerm_linux_virtual_"
+  }
+ ]
+}
