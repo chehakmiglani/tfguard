@@ -9,6 +9,7 @@ refresh, apply) still fails.
 import base64
 import contextlib
 import json
+import re
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -40,6 +41,17 @@ class _Handler(BaseHTTPRequestHandler):
 
     def log_message(self, *args):
         pass
+
+
+def for_version(lock_text):
+    """Settings whose name depends on the azurerm version in the lock file.
+
+    Version 5 stops with an error when it sees the old name; earlier ones need it.
+    """
+    found = re.search(r'provider "[^"]*/hashicorp/azurerm" \{\s*version\s*=\s*"(\d+)', lock_text)
+    if not found or int(found[1]) >= 5:
+        return {}
+    return {"ARM_PROVIDER_ENHANCED_VALIDATION": "false", "ARM_SKIP_PROVIDER_REGISTRATION": "true"}
 
 
 @contextlib.contextmanager

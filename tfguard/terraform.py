@@ -8,7 +8,7 @@ import tempfile
 from pathlib import Path
 
 from . import hcl
-from .offline import offline_env
+from .offline import for_version, offline_env
 
 # The copy is planned with empty local state: a backend would need its own login.
 OVERRIDE = 'terraform {\n  backend "local" {}\n}\n'
@@ -87,6 +87,9 @@ def session(offline=False, data_dir=None):
                 ready["done"], ready["lock"] = True, (work / ".terraform.lock.hcl")
             elif ready.get("lock") and ready["lock"].exists():
                 shutil.copy(ready["lock"], work)
+            lock = work / ".terraform.lock.hcl"
+            if offline and lock.exists():
+                env_now.update(for_version(lock.read_text("utf-8")))
             files = [f"-var-file={Path(f).resolve()}" for f in var_files]
             try:
                 _run(["plan", "-input=false", "-no-color", "-lock=false", "-refresh=false", "-out=tfguard.tfplan",
