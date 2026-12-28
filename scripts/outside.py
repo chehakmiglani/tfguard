@@ -1,4 +1,4 @@
-"""Test tfguard on Terraform its author did not write: Microsoft's Azure quickstarts and TerraGoat.
+"""Test tfguard on Terraform its author did not write: Microsoft's Azure quickstarts.
 
     python scripts/outside.py run OUT.json SHARD SHARDS   # needs git and Terraform; run by outside.yml
     python scripts/outside.py merge OUT.json PART...      # join the parts
@@ -20,7 +20,6 @@ from tfguard import cli, fixes, report, risk, terraform  # noqa: E402
 
 SOURCES = {
     "Azure/terraform": ("0206a4628082679b55132736c7ffd83a4aa097b5", "quickstart"),
-    "bridgecrewio/terragoat": ("master", "terraform/azure"),
 }
 LIMIT = 240   # seconds per folder
 

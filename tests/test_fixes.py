@@ -127,8 +127,9 @@ def test_labels_without_quotes_are_parsed():
 def test_offline_settings_follow_the_provider_version():
     lock = 'provider "registry.terraform.io/hashicorp/azurerm" {\n  version     = "%s"\n}'
     assert for_version(lock % "3.117.1")["ARM_PROVIDER_ENHANCED_VALIDATION"] == "false"
-    assert for_version(lock % "3.117.1")["ARM_RESOURCE_PROVIDER_REGISTRATIONS"] == ""
-    assert list(for_version(lock % "4.20.0")) == ["ARM_PROVIDER_ENHANCED_VALIDATION"]
+    assert for_version(lock % "3.117.1")["ARM_RESOURCE_PROVIDER_REGISTRATIONS"] is None
+    assert "ARM_RESOURCE_PROVIDER_REGISTRATIONS" not in for_version(lock % "4.20.0")
+    assert for_version(lock % "4.20.0")["ARM_PROVIDER_ENHANCED_VALIDATION_LOCATIONS"] is None
     assert for_version(lock % "5.16.0") == for_version("") == {}
 
 

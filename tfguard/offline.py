@@ -44,17 +44,19 @@ class _Handler(BaseHTTPRequestHandler):
 
 
 def for_version(lock_text):
-    """Settings whose name depends on the azurerm version in the lock file.
+    """Changes to the settings below for the azurerm version in the lock file. None removes one.
 
-    Version 5 stops with an error when it sees the old name; earlier ones need it.
+    Setting names changed over time, and a provider stops when it sees a name it
+    does not accept or both the old and the new one.
     """
     found = re.search(r'provider "[^"]*/hashicorp/azurerm" \{\s*version\s*=\s*"(\d+)', lock_text)
     if not found or int(found[1]) >= 5:
         return {}
-    settings = {"ARM_PROVIDER_ENHANCED_VALIDATION": "false"}
-    if int(found[1]) < 4:   # the newer name for this did not exist yet, and both together are refused
-        settings |= {"ARM_SKIP_PROVIDER_REGISTRATION": "true", "ARM_RESOURCE_PROVIDER_REGISTRATIONS": ""}
-    return settings
+    changes = {"ARM_PROVIDER_ENHANCED_VALIDATION": "false", "ARM_PROVIDER_ENHANCED_VALIDATION_LOCATIONS": None,
+               "ARM_PROVIDER_ENHANCED_VALIDATION_RESOURCE_PROVIDERS": None}
+    if int(found[1]) < 4:
+        changes |= {"ARM_SKIP_PROVIDER_REGISTRATION": "true", "ARM_RESOURCE_PROVIDER_REGISTRATIONS": None}
+    return changes
 
 
 @contextlib.contextmanager

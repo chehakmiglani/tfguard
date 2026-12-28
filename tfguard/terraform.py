@@ -89,7 +89,8 @@ def session(offline=False, data_dir=None):
                 shutil.copy(ready["lock"], work)
             lock = work / ".terraform.lock.hcl"
             if offline and lock.exists():
-                env_now.update(for_version(lock.read_text("utf-8")))
+                env_now |= for_version(lock.read_text("utf-8"))
+                env_now = {k: v for k, v in env_now.items() if v is not None}
             files = [f"-var-file={Path(f).resolve()}" for f in var_files]
             try:
                 _run(["plan", "-input=false", "-no-color", "-lock=false", "-refresh=false", "-out=tfguard.tfplan",
