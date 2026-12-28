@@ -119,10 +119,16 @@ def test_placeholders_match_the_type_and_skip_given_values(folder, tmp_path, mon
         "untyped": "Offline-Dummy-1"}
 
 
+def test_labels_without_quotes_are_parsed():
+    block, = hcl.parse('resource azurerm_subnet main {\n  name = "a"\n}\n')
+    assert (block.type, block.labels, block.attr("name").name) == ("resource", ["azurerm_subnet", "main"], "name")
+
+
 def test_offline_settings_follow_the_provider_version():
     lock = 'provider "registry.terraform.io/hashicorp/azurerm" {\n  version     = "%s"\n}'
     assert for_version(lock % "3.117.1")["ARM_PROVIDER_ENHANCED_VALIDATION"] == "false"
-    assert "ARM_PROVIDER_ENHANCED_VALIDATION" in for_version(lock % "4.20.0")
+    assert for_version(lock % "3.117.1")["ARM_RESOURCE_PROVIDER_REGISTRATIONS"] == ""
+    assert list(for_version(lock % "4.20.0")) == ["ARM_PROVIDER_ENHANCED_VALIDATION"]
     assert for_version(lock % "5.16.0") == for_version("") == {}
 
 

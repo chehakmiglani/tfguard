@@ -347,15 +347,16 @@ def permissions(plan, notes):
 
 SECRET_KEY = re.compile(r"(password|passwd|pwd|secret|token|api_?key|access_?key|private_?key|shared_?key"
                         r"|account_?key|connection_?string|credentials?)(_wo)?(_?\d+)?$", re.I)
-SECRET_VALUE = re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(AccountKey|SharedAccessKey|Password|Pwd)=[^;\s]{6,}"
+SECRET_VALUE = re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----|\b(AccountKey|SharedAccessKey|SharedAccessSignature|Password|Pwd)=[^;\s]{6,}"
                           r"|://[^/\s:@]+:[^/\s:@]+@", re.I)
-HARMLESS = re.compile(r"\s*$|@Microsoft\.KeyVault\(|https?://[^@\s]*$|true$|false$|null$", re.I)
+CONNECTION = re.compile(r"connection_?string$", re.I)   # often holds no password, so only its value counts
+HARMLESS = re.compile(r"\s*$|<[^<>]*>$|@Microsoft\.KeyVault\(|https?://[^@\s]*$|true$|false$|null$", re.I)
 
 
 def is_secret(key, value, resource_type=""):
     if not isinstance(value, str) or HARMLESS.match(value):
         return False
-    named = SECRET_KEY.search(key) or (resource_type == "azurerm_key_vault_secret" and key == "value")
+    named = (SECRET_KEY.search(key) and not CONNECTION.search(key)) or (resource_type == "azurerm_key_vault_secret" and key == "value")
     return bool(named or SECRET_VALUE.search(value))
 
 
@@ -444,11 +445,24 @@ def secrets(plan, source=None):
                       advice, edits=[("secret", address, tuple(sorted(keys)))], links=users)
 
 
+def _inputs(expression, key=""):
+    """(attribute, references) for every attribute, those in nested blocks included."""
+    if isinstance(expression, list):
+        for inner in expression:
+            yield from _inputs(inner, key)
+    elif isinstance(expression, dict):
+        if "references" in expression:
+            yield key, references(expression)
+        else:
+            for name, inner in expression.items():
+                yield from _inputs(inner, name)
+
+
 def _fills_secret(plan, module, name):
     for owner, block in plan.blocks.values():
         if owner is module:
-            for key, expression in block.get("expressions", {}).items():
-                if SECRET_KEY.search(key) and f"var.{name}" in references(expression):
+            for key, used in _inputs(block.get("expressions", {})):
+                if SECRET_KEY.search(key) and not CONNECTION.search(key) and f"var.{name}" in used:
                     return True
     return False
 

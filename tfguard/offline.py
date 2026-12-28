@@ -51,7 +51,10 @@ def for_version(lock_text):
     found = re.search(r'provider "[^"]*/hashicorp/azurerm" \{\s*version\s*=\s*"(\d+)', lock_text)
     if not found or int(found[1]) >= 5:
         return {}
-    return {"ARM_PROVIDER_ENHANCED_VALIDATION": "false", "ARM_SKIP_PROVIDER_REGISTRATION": "true"}
+    settings = {"ARM_PROVIDER_ENHANCED_VALIDATION": "false"}
+    if int(found[1]) < 4:   # the newer name for this did not exist yet, and both together are refused
+        settings |= {"ARM_SKIP_PROVIDER_REGISTRATION": "true", "ARM_RESOURCE_PROVIDER_REGISTRATIONS": ""}
+    return settings
 
 
 @contextlib.contextmanager
