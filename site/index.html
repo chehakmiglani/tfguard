@@ -48,6 +48,10 @@ code,pre { font-family:ui-monospace,Consolas,monospace; font-size:.86em; overflo
 /* tables */
 .scroll { overflow-x:auto; margin:16px 0 }
 table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums } th,td { text-align:left; vertical-align:top; padding:9px 16px 9px 0; border-bottom:1px solid var(--line) } th { font-size:.9rem; color:var(--soft) }
+#proof td:nth-child(2) { font-weight:600 }
+#alltotal { font-size:1.25rem; font-weight:700 } #alltotal:not(:empty) { margin-top:16px }
+#alllist { list-style:none; margin:0; padding:0; columns:2 300px; column-gap:32px; font-size:.93rem } #alllist:not(:empty) { margin-top:12px }
+#alllist li { display:flex; justify-content:space-between; gap:12px; padding:5px 0; border-bottom:1px solid var(--line); break-inside:avoid }
 /* demo */
 select,textarea,button { font:inherit; color:inherit; background:var(--card); border:1px solid var(--soft); border-radius:7px; padding:9px 12px }
 select,textarea { width:100% } #demo .card { margin-top:14px } #demo label { font-weight:600; display:block; margin-bottom:6px }
@@ -68,7 +72,7 @@ summary { cursor:pointer; font-weight:600 }
 <header>
 <h1>Three small cloud mistakes can add up to a takeover</h1>
 <p class="lead">Most scanners list mistakes one by one. tfguard works out which ones connect, scores the route an attacker could take, and blocks the change before it is deployed. Then it fixes a copy and scans again to prove the fix works.</p>
-<p class="links"><a href="#demo">Try the demo</a><a href="https://github.com/chehakmiglani/tfguard">Code on GitHub</a><a href="https://github.com/chehakmiglani/tfguard/pull/2">See a blocked pull request</a></p>
+<p class="links"><a href="#proof">See it working</a><a href="#demo">Try the demo</a><a href="https://github.com/chehakmiglani/tfguard">Code on GitHub</a><a href="https://github.com/chehakmiglani/tfguard/pull/2">See a blocked pull request</a></p>
 </header>
 
 <section aria-labelledby="h-chain" style="margin-top:44px">
@@ -81,6 +85,34 @@ summary { cursor:pointer; font-weight:600 }
 </div>
 <div class="card" id="total" aria-live="polite"><span id="score" class="stop">97</span><p id="why"><strong class="stop">Blocked.</strong> All three connect: log in from anywhere with a known password, then control the whole subscription. <code>1 − 0.20 × 0.40 × 0.40 = 0.97</code></p></div>
 <p class="soft" style="margin-top:14px">The scores are my judgement, meant for deciding what to fix first. They are not measured probabilities.</p>
+</section>
+
+<section id="proof" aria-labelledby="h-proof">
+<h2 id="h-proof">See it working</h2>
+<p>Don't take my word for it. Run the test yourself, or open the real results on GitHub.</p>
+<div class="card">
+  <h3>Test all 20 examples now</h3>
+  <p>Ten are dangerous and must be blocked. Ten are safe and must pass. The real checks run in your browser.</p>
+  <button id="all" disabled>Loading the checks…</button>
+  <div id="alltotal" role="status"></div>
+  <ul id="alllist"></ul>
+</div>
+<h3 style="margin-top:32px">Latest results on GitHub</h3>
+<div class="scroll"><table>
+<tr><th>What ran</th><th>Result</th><th>When</th><th>Proof</th></tr>
+<tr data-run="ci.yml/runs?branch=main"><td>All tests, on the current code</td><td class="go">Passed</td><td>28 Dec 2026</td><td><a href="https://github.com/chehakmiglani/tfguard/actions/workflows/ci.yml">Open the run</a></td></tr>
+<tr data-run="terraform-check.yml/runs?branch=demo/unsafe-change" data-block><td><a href="https://github.com/chehakmiglani/tfguard/pull/2">Pull request with a dangerous change</a></td><td class="go">Blocked, as it should be</td><td>25 Dec 2026</td><td><a href="https://github.com/chehakmiglani/tfguard/actions/runs/51775308297">Open the run</a></td></tr>
+<tr data-run="terraform-check.yml/runs?branch=demo/safe-change"><td><a href="https://github.com/chehakmiglani/tfguard/pull/1">Pull request with a safe change</a></td><td class="go">Passed</td><td>25 Dec 2026</td><td><a href="https://github.com/chehakmiglani/tfguard/actions/runs/51775290803">Open the run</a></td></tr>
+</table></div>
+<p id="fresh" class="soft">Saved results from 28 December 2026.</p>
+<h3 style="margin-top:32px">Where it runs</h3>
+<div class="scroll"><table>
+<tr><th>Part</th><th>Where</th><th>What it does</th></tr>
+<tr><td>This website</td><td>GitHub Pages</td><td>Shows the project and sends the checks to your browser</td></tr>
+<tr><td>The demo</td><td>Your browser</td><td>Runs the same Python code, so there is no server to wait for</td></tr>
+<tr><td>The real check</td><td>GitHub Actions</td><td>Runs Terraform and tfguard on every pull request, and blocks the merge if the risk is 60 or more</td></tr>
+</table></div>
+<p class="soft">tfguard only reads and checks. It never creates or changes anything in Azure.</p>
 </section>
 
 <section aria-labelledby="h-out">
@@ -254,6 +286,38 @@ $("run").onclick = () => {
   $("verdict").scrollIntoView({ block: "center" });
 };
 
+// Runs every example through the real checks and compares the answer with the expected one.
+$("all").onclick = async () => {
+  const names = Object.keys(data.examples).sort().reverse(), button = $("all"); let right = 0, ms = 0;
+  button.disabled = true; $("alllist").replaceChildren(); $("alltotal").className = "";
+  for (const [n, name] of names.entries()) {
+    $("alltotal").textContent = `Checking ${n + 1} of ${names.length}…`;
+    await new Promise(r => setTimeout(r));
+    const e = data.examples[name], from = performance.now(); let blocked = null;
+    try { blocked = check(e.plan, e.source).result === "block"; } catch (error) { console.error(error); }
+    ms += performance.now() - from;
+    const ok = blocked === name.startsWith("unsafe/"), row = el("li", title(name)); right += ok;
+    row.append(el("strong", (blocked === null ? "Error" : blocked ? "Blocked" : "Passed") + (ok ? " ✓" : " ✗ wrong"), ok ? "go" : "stop"));
+    $("alllist").append(row);
+  }
+  $("alltotal").textContent = `${right} of ${names.length} correct in ${(ms / 1000).toFixed(1)} seconds`;
+  $("alltotal").className = right === names.length ? "go" : "stop";
+  button.textContent = "Run it again"; button.disabled = false;
+};
+
+// Replaces the saved GitHub results with the newest ones. If GitHub can't be reached, the saved ones stay.
+Promise.all([...document.querySelectorAll("[data-run]")].map(async row => {
+  const reply = await fetch(`https://api.github.com/repos/chehakmiglani/tfguard/actions/workflows/${row.dataset.run}&status=completed&per_page=1`);
+  if (!reply.ok) throw Error(reply.status);
+  const run = (await reply.json()).workflow_runs[0], good = run.conclusion === ("block" in row.dataset ? "failure" : "success");
+  return () => {
+    const [, result, when, proof] = row.cells;
+    if (!good) { result.textContent = "Unexpected: " + run.conclusion; result.className = "stop"; }
+    when.textContent = new Date(run.updated_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+    if (run.html_url.startsWith("https://github.com/chehakmiglani/tfguard/")) proof.firstChild.href = run.html_url;
+  };
+})).then(updates => { updates.forEach(u => u()); $("fresh").textContent = "Read from GitHub just now, when you opened this page."; }).catch(console.warn);
+
 const ready = fetch("data.json").then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(d => { data = d; boxes.forEach(b => b.disabled = false); });
 
 async function start() {
@@ -304,9 +368,10 @@ def run(plan_text, source_json):
     }
     $("example").value = "unsafe/09_public_db_with_owner";
     example();
-    $("example").disabled = $("run").disabled = false;
+    $("example").disabled = $("run").disabled = $("all").disabled = false;
+    $("all").textContent = "Run the test";
   } catch (error) {
-    $("verdict").textContent = "The demo could not load"; $("verdict").className = "stop";
+    $("all").textContent = "The checks could not load"; $("verdict").textContent = "The demo could not load"; $("verdict").className = "stop";
     $("note").textContent = "Check your connection and reload the page. The code and saved results are on GitHub."; console.error(error);
   }
 }
