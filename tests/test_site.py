@@ -38,3 +38,9 @@ def test_every_fix_passed_the_second_scan(changes):
 
 def test_the_mail_never_shows_the_password(changes):
     assert all("Passw0rd" not in json.dumps(c["out"]) for c in changes.values())
+
+
+def test_the_page_quotes_the_microsoft_results_correctly():
+    scores = [score for _, score, _ in build_site.outside()]
+    scanned = [s for s in scores if s is not None]
+    assert (len(scores), len(scanned), sum(s >= 60 for s in scanned)) == (154, 129, 18)

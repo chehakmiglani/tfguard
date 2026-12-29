@@ -38,6 +38,13 @@ def changes():
     return result
 
 
+def outside():
+    """Every Microsoft quickstart folder with its risk (None if it could not be scanned) and the checks that found something."""
+    results = json.loads((ROOT / "results/outside.json").read_text("utf-8"))["results"]
+    return [[r["folder"].split("/")[-1], r.get("highest_score"), sorted({f["check"] for f in r.get("findings", [])})]
+            for r in results]
+
+
 def bundle():
     fixes = json.loads((ROOT / "results/fixes.json").read_text("utf-8"))
     examples = {}
@@ -45,7 +52,8 @@ def bundle():
         name = plan.stem.replace("-", "/", 1)
         examples[name] = {"plan": plan.read_text("utf-8"), "source": read(ROOT / "examples" / name, "*.tf"),
                           "fixes": fixes.get(name)}
-    return {"package": read(ROOT / "tfguard", "*.py"), "examples": examples, "changes": changes()}
+    return {"package": read(ROOT / "tfguard", "*.py"), "examples": examples, "changes": changes(),
+            "outside": outside()}
 
 
 if __name__ == "__main__":

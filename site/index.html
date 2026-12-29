@@ -1,269 +1,86 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>tfguard: stops dangerous Azure changes before they are deployed</title>
-<meta name="description" content="Reads a Terraform plan, works out how separate mistakes combine into an attack, and proves its fixes with a second scan. Tested on Microsoft's own quickstarts.">
+<meta name="description" content="Reads a Terraform change, finds the route an attacker could take into Azure, and tests its own fixes with a second scan. Tried on 154 of Microsoft's examples.">
 <link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>tfguard: stops risky Azure changes before they go live</title>
 <style>
-@font-face { font-family:"Barlow"; font-weight:400; font-display:swap; src:url(https://cdn.jsdelivr.net/npm/@fontsource/barlow@5.2.8/files/barlow-latin-400-normal.woff2) format("woff2") }
-@font-face { font-family:"Barlow"; font-weight:600; font-display:swap; src:url(https://cdn.jsdelivr.net/npm/@fontsource/barlow@5.2.8/files/barlow-latin-600-normal.woff2) format("woff2") }
-@font-face { font-family:"Barlow Condensed"; font-weight:600; font-display:swap; src:url(https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5.2.8/files/barlow-condensed-latin-600-normal.woff2) format("woff2") }
-@font-face { font-family:"Barlow Condensed"; font-weight:700; font-display:swap; src:url(https://cdn.jsdelivr.net/npm/@fontsource/barlow-condensed@5.2.8/files/barlow-condensed-latin-700-normal.woff2) format("woff2") }
-:root { --bg:#f1f4fa; --card:#fff; --ink:#12213f; --soft:#4b5c7c; --line:#cdd6e6; --go:#0b6b47; --stop:#b3261a; --warn:#8a5700; --track:#dfe6f2; --add:#e0f2ea; --del:#fbe6e3; --link:#1c4fae; --print:#1b4391; --print-2:#163878; --wire:#c9dafc; --alarm:#ff9c86; --hit:#bf3420; color-scheme:light dark }
-@media (prefers-color-scheme:dark) { :root { --bg:#0d1526; --card:#152038; --ink:#e8eefa; --soft:#a5b4d0; --line:#2a3957; --go:#5fd3a4; --stop:#ff9484; --warn:#f0b858; --track:#24314d; --add:#123528; --del:#43211f; --link:#9dbdff; --print:#17397d; --print-2:#122e66 } }
-* { box-sizing:border-box }
-html { scroll-behavior:smooth }
-body { margin:0; background:var(--bg); color:var(--ink); font:17px/1.6 Barlow,"Segoe UI",system-ui,sans-serif }
-main, .wide { max-width:1160px; margin:auto; padding:0 24px }
-main { padding-bottom:80px }
-h1,h2,.stamp,.mail-score { font-family:"Barlow Condensed",Barlow,"Arial Narrow",sans-serif }
-h1 { font-weight:700; font-size:clamp(2.5rem,5.2vw,4rem); line-height:1; margin:0; max-width:19ch; text-wrap:balance }
-h2 { font-weight:700; font-size:clamp(1.8rem,3.6vw,2.5rem); line-height:1.1; margin:0 0 12px; text-wrap:balance }
-h3 { font-size:1.1rem; font-weight:600; line-height:1.35; margin:0 0 4px }
-p { margin:0 0 14px; max-width:68ch }
-a { color:var(--link); text-underline-offset:3px }
-section { margin-top:88px; scroll-margin-top:24px }
-.soft { color:var(--soft) }
-.card { background:var(--card); border:1px solid var(--line); border-radius:6px; padding:22px }
-code,pre { font-family:ui-monospace,"Cascadia Code",Consolas,monospace; font-size:.84em; overflow-wrap:anywhere }
-:focus-visible { outline:3px solid var(--link); outline-offset:2px }
-.stop { color:var(--stop) } .go { color:var(--go) }
-/* the drawing board */
-.board { color:#fff; background-color:var(--print); background-image:linear-gradient(#ffffff12 1px,transparent 1px),linear-gradient(90deg,#ffffff12 1px,transparent 1px); background-size:28px 28px; padding-bottom:56px }
-.board a { color:#fff } .board :focus-visible { outline-color:#fff }
-nav { display:flex; flex-wrap:wrap; gap:6px 26px; align-items:baseline; padding:20px 0 } nav strong { font-size:1.2rem; margin-right:auto } nav a { text-decoration:none; padding:4px 0 } nav a:hover { text-decoration:underline }
-.intro { padding:22px 0 28px; display:grid; grid-template-columns:minmax(0,7fr) minmax(0,5fr); gap:14px 32px; align-items:end } .intro p { font-size:1.15rem; line-height:1.5; margin:0; color:#e6eeff }
-.desk { display:grid; grid-template-columns:minmax(0,7fr) minmax(0,5fr); gap:32px; align-items:start }
-#plan { display:block; width:100%; height:auto; background:var(--print-2); border:2px solid var(--wire) }
-#plan text { fill:#fff; font:600 15px Barlow,"Segoe UI",sans-serif } #plan .note { font-weight:400; font-size:13.5px; fill:#dbe6ff }
-#plan .w { fill:none; stroke:var(--wire); stroke-width:2 } #plan .box { fill:var(--print-2); stroke:var(--wire); stroke-width:2; transition:fill .25s,stroke .25s }
-#plan .bad { display:none } #plan .on.bad { display:inline } #plan .on.good { display:none }
-#plan path.bad { fill:none; stroke:var(--alarm); stroke-width:4; stroke-dasharray:10 7; animation:run .7s linear infinite }
-#plan .alarm { fill:var(--alarm) !important } #plan .hit { fill:var(--hit); stroke:var(--alarm) }
-@keyframes run { to { stroke-dashoffset:-17 } }
-#switches { border:0; padding:0; margin:20px 0 0; display:grid; grid-template-columns:1fr 1fr; gap:10px } #switches legend { padding:0; margin-bottom:10px; font-weight:600 }
-#switches label { display:grid; grid-template-columns:auto minmax(0,1fr); gap:2px 12px; padding:12px 14px; border:1px solid #ffffff66; border-radius:6px; cursor:pointer; background:var(--print-2) }
-#switches label:hover { border-color:#fff } #switches label:has(:checked) { border-color:var(--alarm); box-shadow:inset 0 0 0 1px var(--alarm) } #switches label:has(:focus-visible) { outline:3px solid #fff; outline-offset:2px }
-#switches input { width:20px; height:20px; margin:2px 0 0; accent-color:var(--hit); grid-row:span 2 } #switches b { font-weight:600; line-height:1.35 } #switches code { color:#dbe6ff }
-/* mail */
-.mail { --card:#fff; --ink:#12213f; --soft:#4b5c7c; --line:#cdd6e6; --go:#0b6b47; --stop:#b3261a; --add:#e0f2ea; --del:#fbe6e3; --link:#1c4fae; color-scheme:light; position:relative; background:var(--card); color:var(--ink); border:1px solid var(--line); border-radius:6px; padding:22px 24px; box-shadow:0 14px 34px #0a1a3d40 }
-.mail a { color:var(--link) } .mail :focus-visible { outline-color:var(--link) } .mail dl { display:grid; grid-template-columns:auto 1fr; gap:2px 14px; margin:0 0 16px; padding-bottom:14px; border-bottom:1px solid var(--line); font-size:.95rem } .mail dt { color:var(--soft) } .mail dd { margin:0 }
-.mail .subject { font-weight:600 }
-.stamp { display:inline-block; font-weight:700; font-size:2rem; line-height:1; padding:7px 14px 8px; border:4px solid; border-radius:5px; outline:1.5px solid; outline-offset:-9px; transform:rotate(-5deg); margin:4px 0 0 }
-.stamp.hit { animation:press .28s cubic-bezier(.2,.9,.3,1) } @keyframes press { from { transform:rotate(-5deg) scale(1.5); opacity:0 } }
-.verdict { display:flex; justify-content:space-between; align-items:center; gap:16px; margin-bottom:14px }
-.mail-score { font-weight:700; font-size:3.4rem; line-height:.9; font-variant-numeric:tabular-nums; text-align:right } .mail-score small { display:block; font:400 .85rem/1.4 Barlow,sans-serif; color:var(--soft) }
-.mail ul { list-style:none; margin:14px 0 0; padding:0 } .mail li { display:flex; justify-content:space-between; gap:16px; padding:8px 0; border-top:1px solid var(--line) } .mail li b { font-variant-numeric:tabular-nums }
-.tested { margin:14px 0; padding-top:12px; border-top:1px solid var(--line) } .mail details { margin-top:14px } .mail pre { max-height:260px }
-.mail .foot { margin:16px 0 0; font-size:.9rem; color:var(--soft) }
-.board .small { margin:18px 0 0; font-size:.95rem; color:#dbe6ff; max-width:80ch }
-.pair { display:grid; grid-template-columns:1fr 1fr; gap:28px; margin-top:26px } .pair .mail { box-shadow:none; display:flex; flex-direction:column } .pair .mail > p:last-child { margin:auto 0 0; padding-top:10px }
-.users { display:grid; grid-template-columns:1fr 1fr; gap:0 32px; margin-top:18px } .users div { border-top:2px solid var(--ink); padding:14px 0 }
-@media (prefers-reduced-motion:reduce) { *, ::before { animation:none !important; transition:none !important; scroll-behavior:auto !important } }
-/* figures */
-.figures { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:1px; background:var(--line); border:1px solid var(--line); border-radius:6px; overflow:hidden; margin:22px 0 }
-.figures div { background:var(--card); padding:18px }
-.figures b { display:block; font-size:1.9rem; line-height:1.15; font-variant-numeric:tabular-nums }
-/* engineering */
-.eng { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:6px 32px; border-top:1px solid var(--line); padding:22px 0 }
-.eng p { margin-bottom:8px }
-.flow { list-style:none; margin:20px 0 28px; padding:0; display:flex; flex-wrap:wrap; gap:8px 30px; counter-reset:s }
-.flow li { position:relative; background:var(--card); border:1px solid var(--line); border-radius:7px; padding:7px 13px; font-weight:600; font-size:.93rem }
-.flow li + li::before { content:"→"; position:absolute; left:-23px; color:var(--soft) }
-/* tables */
-.scroll { overflow-x:auto; margin:16px 0 }
-table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums } th,td { text-align:left; vertical-align:top; padding:9px 16px 9px 0; border-bottom:1px solid var(--line) } th { font-size:.9rem; color:var(--soft) }
-#proof td:nth-child(2) { font-weight:600 }
-#alltotal { font-size:1.25rem; font-weight:700 } #alltotal:not(:empty) { margin-top:16px }
-#alllist { list-style:none; margin:0; padding:0; columns:2 300px; column-gap:32px; font-size:.93rem } #alllist:not(:empty) { margin-top:12px }
-#alllist li { display:flex; justify-content:space-between; gap:12px; padding:5px 0; border-bottom:1px solid var(--line); break-inside:avoid }
-/* demo */
-select,textarea,button { font:inherit; color:inherit; background:var(--card); border:1px solid var(--soft); border-radius:7px; padding:9px 12px }
-select,textarea { width:100% } #demo .card { margin-top:14px } #demo label { font-weight:600; display:block; margin-bottom:6px }
-textarea { font:13px/1.45 ui-monospace,Consolas,monospace; min-height:120px; resize:vertical; margin-bottom:10px }
-button { background:var(--link); color:var(--card); border-color:var(--link); font-weight:600; cursor:pointer } button:disabled { opacity:.5; cursor:default }
-#verdict { font-size:1.5rem; font-weight:700; margin:0 }
-.finding { border-top:1px solid var(--line); padding-top:14px; margin-top:14px } .finding p { margin:6px 0 0 }
-.row { display:flex; justify-content:space-between; gap:12px; align-items:baseline } .score { font-weight:700; white-space:nowrap }
-.bar { height:8px; background:var(--track); border-radius:4px; position:relative; margin:8px 0 }
-.bar i { display:block; height:100%; border-radius:4px; background:var(--warn) } .bar.over i { background:var(--stop) }
-.bar::after { content:""; position:absolute; left:60%; top:-3px; bottom:-3px; width:2px; background:var(--ink) }
-pre { overflow:auto; max-height:420px; margin:10px 0 0; white-space:pre; overflow-wrap:normal; line-height:1.5 }
-pre span { display:block; min-width:max-content } .add { background:var(--add) } .del { background:var(--del) }
-summary { cursor:pointer; font-weight:600 }
-@media (max-width:860px) { .desk,.intro { grid-template-columns:minmax(0,1fr) } }
-@media (max-width:720px) { .pair,.users,.eng { grid-template-columns:minmax(0,1fr) } section { margin-top:64px } nav strong { width:100% } }
-@media (max-width:520px) { main,.wide { padding-left:16px; padding-right:16px } #switches { grid-template-columns:minmax(0,1fr) } .mail { padding:18px 16px } .intro { padding-top:8px } }
-</style>
-<header class="board"><div class="wide">
-<nav aria-label="Page"><strong>tfguard</strong><a href="#proof">Proof</a><a href="#how">How it works</a><a href="#demo">Test a plan</a><a href="https://github.com/chehakmiglani/tfguard">Code</a></nav>
-<div class="intro"><h1>Cloud changes, inspected before they are built</h1>
-<p>tfguard reads a Terraform plan, traces how an attacker could get in, and approves or stops the change. Fix or add a mistake below and watch the answer change.</p></div>
-<div class="desk">
-<div>
-<svg id="plan" viewBox="0 0 600 340" role="img" aria-labelledby="plan-t"><title id="plan-t">Drawing of the change: the internet, a firewall, a web server, a database and the Azure subscription</title>
-<path class="w" d="M182 24V316M190 24V316" stroke-dasharray="14 5"/><text x="198" y="40" class="note">Firewall</text>
-<circle class="w" cx="68" cy="112" r="34"/><path class="w" d="M34 112H102M68 78C48 98 48 126 68 146C88 126 88 98 68 78"/><text x="68" y="168" text-anchor="middle">Internet</text>
-<path class="w" d="M318 143V222" stroke-dasharray="4 5"/>
-<g data-need="1" class="good"><path class="w" d="M102 104H166M160 96L174 112M174 96L160 112"/><text x="106" y="92" class="note">SSH shut</text></g>
-<path data-need="1" class="bad" d="M104 104H248"/><text data-need="1" class="bad alarm" x="108" y="92">SSH open</text>
-<g data-need="8" class="good"><path class="w" d="M68 178V258H166M160 250L174 266M174 250L160 266"/><text x="78" y="280" class="note">No way in</text></g>
-<path data-need="8" class="bad" d="M68 178V258H248"/><text data-need="8" class="bad alarm" x="78" y="280">Port open</text>
-<rect class="box" data-hit="server" x="250" y="70" width="136" height="72"/><text x="318" y="102" text-anchor="middle">Web server</text>
-<text data-need="2" class="good note" x="318" y="124" text-anchor="middle">Password hidden</text><text data-need="2" class="bad" x="318" y="124" text-anchor="middle">Password in code</text>
-<rect class="box" data-hit="database" x="250" y="224" width="136" height="72"/><text x="318" y="256" text-anchor="middle">Orders</text><text x="318" y="277" text-anchor="middle" class="note">Database</text>
-<rect class="box" data-hit="azure" x="466" y="58" width="116" height="96"/><text x="524" y="100" text-anchor="middle">Whole Azure</text><text x="524" y="121" text-anchor="middle">subscription</text>
-<g data-need="4" class="good"><path class="w" d="M386 106H464" stroke-dasharray="3 6"/><text x="426" y="94" text-anchor="middle" class="note">Read only</text></g>
-<path data-need="4" class="bad" d="M388 106H464"/><text data-need="4" class="bad alarm" x="426" y="94" text-anchor="middle">Full power</text>
-<path class="w" d="M430 224H598M430 224V338M430 280H598"/><text x="444" y="248" class="note">Attack risk</text><text x="444" y="269" id="plan-risk">97 of 100</text><text x="444" y="304" class="note">Decision</text><text x="444" y="325" id="plan-word">Stopped</text>
-</svg>
-<fieldset id="switches"><legend>Mistakes in this change</legend>
-<label><input type="checkbox" value="1" checked><b>Open SSH to everyone</b><code>source_address_prefix = "*"</code></label>
-<label><input type="checkbox" value="2" checked><b>Write the password in the code</b><code>admin_password = "••••••••"</code></label>
-<label><input type="checkbox" value="4" checked><b>Give the server full power</b><code>role = "Contributor"</code></label>
-<label><input type="checkbox" value="8"><b>Open the database to everyone</b><code>0.0.0.0 to 255.255.255.255</code></label>
-</fieldset>
-</div>
-<article class="mail" id="mail" aria-label="Mail from tfguard">
-<dl><dt>From</dt><dd>tfguard</dd><dt>To</dt><dd>You, the developer</dd><dt>Subject</dt><dd class="subject" id="m-subject">Stopped: Add a web server</dd></dl>
-<div class="verdict"><div class="stamp stop" id="m-stamp">Stopped</div><div class="mail-score stop"><span id="m-score">97</span><small>risk, limit 60</small></div></div>
-<p id="m-why" aria-live="polite">The internet can reach port 22, its password is in the code, and the machine's identity has far-reaching rights. One login could lead to everything it manages.</p>
-<ul id="m-list"></ul>
-<div class="tested" id="m-fix"><p id="m-tested"></p><button id="m-apply" type="button">Apply the tested fix</button><details><summary>Show the code fix</summary><pre id="m-diff" tabindex="0"></pre></details></div>
-<p class="foot" id="m-foot">Loading the checks…</p>
-</article>
-</div>
-<p class="small">The mail is a preview; tfguard doesn't send email. On a real pull request, the same report appears on GitHub's check page. The scores are my judgement for deciding what to fix first, not measured probabilities.</p>
-</div></header>
-<main>
-<section aria-labelledby="h-pair">
-<h2 id="h-pair">Two real pull requests, two answers</h2>
-<p>Both changed the same Terraform file on GitHub. One was allowed through and one was not. The results are real; only the mail layout is mine.</p>
-<div class="pair">
-<article class="mail"><dl><dt>Change</dt><dd class="subject">Rename the resource group</dd><dt>Checked in</dt><dd>20 seconds</dd></dl>
-<div class="verdict"><div class="stamp go">Approved</div><div class="mail-score go">0<small>risk, limit 60</small></div></div>
-<p>No problems found by the five checks. This change can be merged.</p>
-<p><a href="https://github.com/chehakmiglani/tfguard/pull/1">Open this pull request</a></p></article>
-<article class="mail"><dl><dt>Change</dt><dd class="subject">Open SSH and the database</dd><dt>Checked in</dt><dd>26 seconds</dd></dl>
-<div class="verdict"><div class="stamp stop">Stopped</div><div class="mail-score stop">75<small>risk, limit 60</small></div></div>
-<p>The whole internet could reach the database login and SSH. GitHub blocks the merge. On a tested copy, the fix brings the risk down to 0.</p>
-<p><a href="https://github.com/chehakmiglani/tfguard/pull/2">Open this pull request</a></p></article>
-</div>
-<h3 style="margin-top:44px">Also checking two of my other projects</h3>
-<div class="users">
-<div><strong><a href="https://chehakmiglani.github.io/work/log-detect">Log-detect</a></strong><br>Real-time attack detection. Its Azure setup passed on 27 December 2026.</div>
-<div><strong><a href="https://chehakmiglani.github.io/work/paymamori">PayMamori</a></strong><br>Payment fraud checks. Its Azure setup passed on 27 December 2026.</div>
-</div>
-<p class="soft">Both call the same GitHub workflow on every pull request. Their code is private, so those runs can't be opened.</p>
-</section>
-
-<section id="proof" aria-labelledby="h-proof">
-<h2 id="h-proof">See it working</h2>
-<p>Don't take my word for it. Run the test yourself, or open the real results on GitHub.</p>
-<div class="card">
-  <h3>Test all 20 examples now</h3>
-  <p>Ten are dangerous and must be blocked. Ten are safe and must pass. The real checks run in your browser.</p>
-  <button id="all" disabled>Loading the checks…</button>
-  <div id="alltotal" role="status"></div>
-  <ul id="alllist"></ul>
-</div>
-<h3 style="margin-top:32px">Latest results on GitHub</h3>
-<div class="scroll"><table>
-<tr><th>What ran</th><th>Result</th><th>When</th><th>Proof</th></tr>
-<tr data-run="ci.yml/runs?branch=main"><td>All tests, on the current code</td><td class="go">Passed</td><td>28 Dec 2026</td><td><a href="https://github.com/chehakmiglani/tfguard/actions/workflows/ci.yml">Open the run</a></td></tr>
-<tr data-run="terraform-check.yml/runs?branch=demo/unsafe-change" data-block><td><a href="https://github.com/chehakmiglani/tfguard/pull/2">Pull request with a dangerous change</a></td><td class="go">Blocked, as it should be</td><td>25 Dec 2026</td><td><a href="https://github.com/chehakmiglani/tfguard/actions/runs/51775308297">Open the run</a></td></tr>
-<tr data-run="terraform-check.yml/runs?branch=demo/safe-change"><td><a href="https://github.com/chehakmiglani/tfguard/pull/1">Pull request with a safe change</a></td><td class="go">Passed</td><td>25 Dec 2026</td><td><a href="https://github.com/chehakmiglani/tfguard/actions/runs/51775290803">Open the run</a></td></tr>
-</table></div>
-<p id="fresh" class="soft">Saved results from 28 December 2026.</p>
-<h3 style="margin-top:32px">Where it runs</h3>
-<div class="scroll"><table>
-<tr><th>Part</th><th>Where</th><th>What it does</th></tr>
-<tr><td>This website</td><td>GitHub Pages</td><td>Shows the project and sends the checks to your browser</td></tr>
-<tr><td>The demo</td><td>Your browser</td><td>Runs the same Python code, so there is no server to wait for</td></tr>
-<tr><td>The real check</td><td>GitHub Actions</td><td>Runs Terraform and tfguard on every pull request, and blocks the merge if the risk is 60 or more</td></tr>
-</table></div>
-<p class="soft">tfguard only reads and checks. It never creates or changes anything in Azure.</p>
-</section>
-
-<section aria-labelledby="h-out">
-<h2 id="h-out">Tested on 154 configurations from Microsoft</h2>
-<p>My own examples gave a perfect score, which proves little. So I ran tfguard on <a href="https://github.com/Azure/terraform/tree/0206a4628082679b55132736c7ffd83a4aa097b5/quickstart">Microsoft's public Azure quickstarts</a>, which I had no part in writing.</p>
-<div class="figures">
-  <div><b>129 of 154</b>folders scanned without an Azure account</div>
-  <div><b>18</b>would be blocked before deployment</div>
-  <div><b>38 of 38</b>fixes passed the second scan</div>
-</div>
-<div class="scroll"><table>
-<tr><th>What it found</th><th>Places</th><th>Risk</th><th>Example</th></tr>
-<tr><td>SSH open to the whole internet</td><td>7</td><td>65 to 80</td><td><a href="https://github.com/Azure/terraform/blob/0206a4628082679b55132736c7ffd83a4aa097b5/quickstart/101-vm-with-infrastructure/main.tf">101-vm-with-infrastructure</a></td></tr>
-<tr><td>Cosmos database reachable from every network</td><td>7</td><td>65</td><td><a href="https://github.com/Azure/terraform/tree/0206a4628082679b55132736c7ffd83a4aa097b5/quickstart/101-cosmos-db-free-tier">101-cosmos-db-free-tier</a></td></tr>
-<tr><td>Password or secret written in the code</td><td>4</td><td>60</td><td><a href="https://github.com/Azure/terraform/blob/0206a4628082679b55132736c7ffd83a4aa097b5/quickstart/101-aks-cluster-windows/variables.tf">101-aks-cluster-windows</a></td></tr>
-<tr><td>Storage that could be made public later</td><td>20</td><td>25, advice only</td><td><a href="https://github.com/Azure/terraform/tree/0206a4628082679b55132736c7ffd83a4aa097b5/quickstart/101-azure-functions">101-azure-functions</a></td></tr>
-</table></div>
-<p><strong>Why it matters:</strong> these are teaching samples, often left open on purpose to keep them simple. The danger comes when someone copies one into a real system. That is the moment this check is for.</p>
-<h3 style="margin-top:26px">What Microsoft's code broke in mine</h3>
-<div class="scroll"><table>
-<tr><th>Problem</th><th>Cause</th><th>Result</th></tr>
-<tr><td>Only 36 folders could be scanned</td><td>Each version of the Azure provider accepts different settings, and stops if it gets the wrong one</td><td>tfguard now reads the version first: 129 scanned</td></tr>
-<tr><td>3 false alarms</td><td>It took a connection string's name, its type and a value with no password in it for secrets</td><td>Fixed, with a test for each case</td></tr>
-<tr><td>Older files could not be read</td><td>My parser expected quotes that Terraform treats as optional</td><td>Fixed and tested</td></tr>
-</table></div>
-<p class="soft">I compared all 38 findings with the source code. The other 25 folders were not scanned: most read existing Azure resources, which needs a real login, and the rest are outdated or need special input. <a href="https://github.com/chehakmiglani/tfguard/blob/feature/website/results/outside.json">Full results</a></p>
-</section>
-
-<section id="how" aria-labelledby="h-eng">
-<h2 id="h-eng">How it works</h2>
-<ol class="flow"><li>Terraform plan</li><li>Five checks</li><li>Attack paths</li><li>Fix a copy</li><li>Plan and scan again</li><li>Pass or block</li></ol>
-<div class="eng"><h3>Planning without a cloud login</h3><div><p>Terraform's Azure provider won't plan until it gets a login token. tfguard runs a small identity service on the same machine that hands it a worthless one. The plan is real, but the token opens nothing.</p><p><strong>So:</strong> a pull request can be checked with no cloud password stored in GitHub.</p></div></div>
-<div class="eng"><h3>Seeing links that don't exist yet</h3><div><p>Before deployment, the plan shows most IDs as "known after apply". tfguard follows references through variables and modules instead, to learn which firewall rule protects which machine, and which identity that machine uses.</p><p><strong>So:</strong> an open rule on a public machine scores 80, and the same rule attached to nothing scores 40.</p></div></div>
-<div class="eng"><h3>Scoring the route, not the list</h3><div><p>An open door is joined with a leaked password or a powerful role only when the plan shows they belong together. Two unrelated mistakes stay separate.</p><p><strong>So:</strong> the first item in the report is the most dangerous route, not just the first match.</p></div></div>
-<div class="eng"><h3>Proving a fix instead of suggesting it</h3><div><p>A small parser changes only the lines that matter in a copy of the code, and leaves your formatting alone. Terraform then plans the copy, and all five checks run again.</p><p><strong>So:</strong> a fix counts only if the problem is gone, the plan still works and nothing new appeared.</p></div></div>
-<div class="eng"><h3>Not trusting the pull request</h3><div><p>Names in a pull request are written by whoever opened it, so they are escaped before they reach the report. Passwords are hidden in every diff. An optional AI explanation can reword a finding, but it never sees the code and can't change a score or the result.</p><p><strong>So:</strong> the pass or block decision comes from plain, testable rules.</p></div></div>
-</section>
-
-<section aria-labelledby="h-comp">
-<h2 id="h-comp">Compared with Checkov</h2>
-<p>Checkov is a widely used open-source scanner. On my 20 examples, looking only at these five questions:</p>
-<div class="scroll"><table>
-<tr><th>Problem</th><th>tfguard</th><th>Checkov</th></tr>
-<tr><td>Storage open to the public</td><td>4 of 4</td><td>4 of 4</td></tr>
-<tr><td>SSH open to the internet</td><td>3 of 3</td><td>2 of 3</td></tr>
-<tr><td>Database open to the internet</td><td>3 of 3</td><td>3 of 3</td></tr>
-<tr><td>Permissions that are too broad</td><td>3 of 3</td><td>1 of 3</td></tr>
-<tr><td>Password written in the code</td><td>3 of 3</td><td>0 of 3</td></tr>
-<tr><td><strong>False alarms</strong></td><td>0</td><td>1</td></tr>
-</table></div>
-<p class="soft">I wrote both the examples and the checks, so this comparison favours tfguard. Checkov covers hundreds of other mistakes. Use both.</p>
-</section>
-
-<section id="demo" aria-labelledby="h-demo">
-<h2 id="h-demo">Try it</h2>
-<p>This runs the real Python code in your browser. Nothing you enter is uploaded.</p>
-<div class="card"><label for="example">Choose an example</label><select id="example" disabled></select></div>
-<div class="card" aria-live="polite">
-  <p id="verdict">Loading the checks…</p>
-  <p id="note" class="soft">The first load downloads Python for the browser, about 10 MB.</p>
-  <div id="findings"></div>
-</div>
-<div class="card" id="fixcard" hidden>
-  <h3>The fix, written by tfguard just now</h3>
-  <pre id="diff" tabindex="0"></pre>
-  <p id="fixtext" class="soft" style="margin:12px 0 0"></p>
-</div>
-<details class="card" id="codecard" hidden><summary>Original Terraform code</summary><pre id="code" tabindex="0"></pre></details>
-<details class="card"><summary>Check your own plan</summary>
-  <p style="margin-top:10px">Run <code>terraform show -json my.tfplan</code> and paste the output. It stays in this tab. A plan can contain passwords, so don't paste it anywhere you don't trust.</p>
-  <label for="own">Plan JSON</label>
-  <textarea id="own" spellcheck="false" autocomplete="off"></textarea>
-  <button id="run" disabled>Check this plan</button>
-</details>
-</section>
-
-<section aria-labelledby="h-use">
-<h2 id="h-use">Use it on your own project</h2>
-<p>It's for small teams that deploy to Azure and have no security reviewer. Add this file to your repository, and every pull request gets checked. In this project's own pull requests, a check took 20 to 38 seconds.</p>
-<pre class="card" tabindex="0"># .github/workflows/terraform-check.yml
+@font-face{font-family:SG;font-weight:500;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/schibsted-grotesk@6.0.1/files/schibsted-grotesk-latin-500-normal.woff2)}
+@font-face{font-family:SG;font-weight:700 800;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/schibsted-grotesk@6.0.1/files/schibsted-grotesk-latin-800-normal.woff2)}
+@font-face{font-family:CM;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@fontsource/commit-mono@6.0.1/files/commit-mono-latin-400-normal.woff2)}
+:root{--bg:#0c0d10;--p:#15171c;--p2:#1d2027;--ln:#2d313b;--tx:#f3f4f6;--dim:#a7adba;--red:#ff5c5c;--amb:#f6b73c;--grn:#3ddc91;--blu:#7aa7ff}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--tx);font:500 15px/1.5 SG,system-ui,sans-serif}h1,h2,h3,p{margin:0}button{font:inherit;color:inherit;cursor:pointer}a{color:inherit;text-underline-offset:3px}:focus-visible{outline:2px solid var(--blu);outline-offset:2px}code,.m{font-family:CM,ui-monospace,monospace}
+.w{max-width:1260px;margin:auto;padding:0 clamp(14px,3vw,32px)}
+nav{display:flex;flex-wrap:wrap;gap:6px 26px;align-items:center;padding:20px 0}nav b{font-size:1.2rem;margin-right:auto}nav a{text-decoration:none;color:var(--dim)}nav a:hover{color:#fff}
+.btn{display:inline-block;background:#fff;color:#0c0d10!important;border:0;border-radius:7px;padding:10px 16px;font-weight:700;text-decoration:none}.btn:hover{background:#dfe3ea}.btn.o{background:none;color:#fff!important;box-shadow:inset 0 0 0 1px #575d6b}.btn.o:hover{background:#ffffff14}
+.hero{text-align:center;padding:44px 0 40px}h1{font-size:clamp(2.2rem,5vw,3.9rem);line-height:1.04;letter-spacing:-.03em;font-weight:800;text-wrap:balance}h1 em{font-style:normal;color:var(--red)}.hero p{color:var(--dim);font-size:1.13rem;max-width:58ch;margin:18px auto 24px;text-wrap:pretty}.hero .btn{margin:0 4px 8px}
+.app{border:1px solid var(--ln);border-radius:12px;background:var(--p);overflow:hidden;display:grid;grid-template-columns:176px minmax(0,1fr)}
+.side{border-right:1px solid var(--ln);padding:16px 10px;display:flex;flex-direction:column;gap:2px}.side b{padding:4px 10px 14px;font-size:1.05rem}.side button{display:flex;gap:10px;align-items:center;border:0;background:none;color:var(--dim);border-radius:6px;padding:8px 10px;text-align:left}.side button:hover{color:#fff}.side button[aria-pressed=true]{background:var(--p2);color:#fff}.side button span{margin-left:auto;font-size:.85rem}.side svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8}
+.chk{margin-top:22px;padding:14px 10px 0;border-top:1px solid var(--ln);color:var(--dim);font-size:.9rem}.chk p{color:#fff;margin-bottom:8px}.chk div{display:flex;justify-content:space-between;padding:4px 0}.main{min-width:0;padding:20px}.hd{display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between;align-items:baseline;margin-bottom:14px}.hd h2{font-size:1.25rem}.hd p{color:var(--dim)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}.tiles div{border:1px solid var(--ln);border-radius:8px;padding:11px 14px;color:var(--dim)}.tiles b{display:block;color:#fff;font-size:1.55rem;line-height:1.2;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;align-items:start}.box{border:1px solid var(--ln);border-radius:8px;overflow:hidden;min-width:0}
+#list button{display:grid;grid-template-columns:1fr auto;gap:3px 12px;width:100%;text-align:left;border:0;border-top:1px solid var(--ln);background:none;padding:12px 14px}#list button:first-child{border-top:0}#list button:hover{background:#ffffff09}#list button[aria-pressed=true]{background:var(--p2);box-shadow:inset 3px 0 var(--c)}#list small{color:var(--dim);font-size:.9rem}#list .sc{font-weight:800;font-size:1.15rem;color:var(--c);text-align:right;font-variant-numeric:tabular-nums}.sev{display:flex;gap:5px}.sev i{font:700 .76rem/19px SG,sans-serif;padding:0 6px;border-radius:4px;background:#5a2024;color:#ffb9b9}.sev i.g{background:#154632;color:#9ff0c8}
+.tabs{display:flex;border-bottom:1px solid var(--ln);padding:0 8px}.tabs button{border:0;background:none;color:var(--dim);padding:11px 12px 9px;border-bottom:2px solid transparent}.tabs button[aria-selected=true]{color:#fff;border-color:#fff}
+.way{display:flex;padding:18px 14px 14px;border-bottom:1px solid var(--ln)}.way div{flex:1;text-align:center;font-size:.86rem;line-height:1.25;color:var(--dim);position:relative;padding:32px 4px 0}.way div::before{content:"";position:absolute;top:11px;right:calc(50% + 10px);left:calc(-50% + 10px);border-top:3px solid var(--l)}.way div:first-child::before{display:none}.way div::after{content:"";position:absolute;top:2px;left:calc(50% - 10px);width:20px;height:20px;border-radius:50%;background:var(--d);border:0}.way .on{color:#fff}
+#pane{padding:18px;min-height:330px}#pane h3{font-size:1.25rem;line-height:1.25;margin-bottom:4px}#pane .by{color:var(--dim);margin-bottom:14px}#pane p+p,#pane ul{margin-top:12px}#pane ul{padding:0;list-style:none;display:grid;gap:8px}#pane li{display:grid;grid-template-columns:74px 1fr;gap:10px}#pane li .m{font-size:.84rem;color:var(--red);line-height:1.8}#pane li.f .m{color:var(--grn)}#pane .act{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.cd{font:400 13px/1.7 CM,monospace;white-space:pre-wrap;overflow-wrap:anywhere}.cd>div{display:grid;grid-template-columns:36px 1fr}.cd i{font-style:normal;color:#8f96a5}.cd .b{background:#ff5c5c26}.cd .k{background:#3ddc9122}.cd .gap{color:#8f96a5}.nt{display:flex!important;flex-wrap:wrap;gap:8px 14px;justify-content:space-between;align-items:center;background:var(--p2);border-radius:7px;padding:9px 12px;margin:6px 0 14px 36px;font:500 .93rem/1.35 SG,sans-serif;white-space:normal}.nt button{border:0;border-radius:5px;background:var(--grn);color:#07130d;font-weight:700;padding:6px 11px}.nt button.u{background:none;color:var(--dim);text-decoration:underline}
+.fine{color:var(--dim);font-size:.92rem;padding:14px 0 90px;max-width:80ch}
+.dark h2,.end h2{font-size:clamp(1.8rem,3.6vw,2.9rem);line-height:1.08;letter-spacing:-.025em;font-weight:800;max-width:22ch;text-wrap:balance}.light>.w>p{color:#4a5866;font-size:1.08rem;margin-top:14px;max-width:60ch}
+.comic{background:#c4b1ff;color:#17141f;padding:84px 0}.comic h2{font-size:clamp(1.9rem,4vw,3.2rem);line-height:1.05;letter-spacing:-.025em;font-weight:800;text-wrap:balance}.comic .w>p{font-size:1.12rem;margin-top:14px;max-width:56ch}
+.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:36px}.strip article{background:var(--b);border:4px solid #17141f;border-radius:14px;overflow:hidden;display:flex;flex-direction:column}.strip svg{display:block;width:100%;border-bottom:4px solid #17141f}.strip text,.strip svg text{font:800 25px SG,sans-serif;fill:#17141f}.strip div{background:#fff;padding:16px 18px 18px;flex:1;display:flex;flex-direction:column;align-items:flex-start}.strip h3{font-size:1.25rem;line-height:1.2}.strip div p{margin:4px 0 14px}.strip button{margin-top:auto;border:0;border-radius:7px;background:#17141f;color:#fff;padding:9px 15px;font-weight:700}.strip button:hover{background:#413759}.strip .fixed button{background:none;color:#17141f;box-shadow:inset 0 0 0 2px #17141f}.strip .fixed button:hover{background:#0000000f}
+.ok{display:none}.fixed .ok{display:inline}.fixed .bad{display:none}.thief{transition:transform .45s,opacity .3s}.gone .thief{transform:translateY(140px);opacity:0}.comic :focus-visible{outline-color:#17141f}
+.score{display:flex;gap:26px;align-items:center;background:#ff5c5c;border:4px solid #17141f;border-radius:14px;margin-top:16px;padding:16px 26px;transition:background .3s}.score.safe{background:#3ddc91}.score>b{font-size:clamp(3.6rem,8vw,6rem);line-height:1;letter-spacing:-.05em;font-weight:800;font-variant-numeric:tabular-nums;min-width:1.25em}.score strong{font-size:1.4rem;line-height:1.2}.score p{margin-top:4px;max-width:68ch}
+.steps{list-style:none;margin:34px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:20px}.steps b{display:block;font-size:1.15rem}
+@media(max-width:640px){.strip{grid-template-columns:1fr}}
+@media(max-width:760px){.steps{grid-template-columns:1fr 1fr}.comic{padding:56px 0}.score{padding:14px 18px;gap:16px}}
+@media(prefers-reduced-motion:reduce){.thief,.score{transition:none}}
+.dark{padding:88px 0}.dark p{color:var(--dim);margin-top:14px;max-width:62ch}#sky{display:flex;align-items:flex-end;height:230px;margin-top:34px;border-bottom:1px solid #757c8b;position:relative;gap:1px}#sky button{flex:1;min-width:0;border:0;padding:0;height:100%;background:none;display:flex;align-items:flex-end}#sky button::after{content:"";width:100%;height:var(--h);background:var(--c)}#sky button:hover::after,#sky button[aria-pressed=true]::after{background:#fff}#sky hr{position:absolute;left:0;right:0;bottom:60%;margin:0;border:0;border-top:1px dashed #8b92a1;pointer-events:none}#sky em{position:absolute;right:0;bottom:calc(60% + 4px);font-style:normal;color:var(--dim);font-size:.9rem;pointer-events:none}#who{color:#fff!important;min-height:3em}
+.pr{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}.pr a{border:1px solid var(--ln);border-radius:10px;background:var(--p);padding:18px 20px;text-decoration:none;display:grid;grid-template-columns:1fr auto;gap:2px 16px}.pr a:hover{border-color:#757c8b}.pr b{font-size:1.1rem}.pr strong{grid-row:span 2;font-size:2.2rem;line-height:1.2;color:var(--c)}.pr span{color:var(--dim)}
+.end{background:#ffd23f;color:#17141f;overflow:hidden}.end .w{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:end}.end .t{padding:80px 0}.end p{margin:14px 0 22px;font-size:1.08rem;max-width:36ch}.end .btn{background:#17141f;color:#fff!important}.end svg{width:100%;display:block}
+@media(max-width:1000px){.app{grid-template-columns:minmax(0,1fr)}.side{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--ln);padding:8px;align-items:center}.side b{padding:0 12px}.chk{display:none}.side button{flex:none}.side button span{margin:0}}
+@media(max-width:760px){.two,.pr,.end .w{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:1fr 1fr}.main{padding:14px}.end .t{padding:56px 0 0}nav b{width:100%}.hero{padding-top:26px}.fine{padding-bottom:60px}.dark{padding:60px 0}.nt{margin-left:0}}
+@media(max-width:480px){.way div{font-size:.8rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.sub{font-size:1.3rem;margin-top:56px}.pr{grid-template-columns:repeat(3,1fr)!important}#fresh{font-size:.92rem}
+.try{background:#7fd3ff;color:#17141f;padding:84px 0}.try h2{font-size:clamp(1.9rem,4vw,3.2rem);line-height:1.05;letter-spacing:-.025em;font-weight:800}.try .w>p{font-size:1.12rem;margin-top:12px;max-width:56ch}.try :focus-visible{outline-color:#17141f}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:32px}.pop{background:#fff;border:4px solid #17141f;border-radius:14px;padding:22px 24px;min-width:0}.pop h3{font-size:1.35rem;line-height:1.2}.pop>p{margin-top:4px}.pop label{display:block;font-weight:700;margin:14px 0 6px}.small{font-size:.92rem}
+.ink{border:0;border-radius:7px;background:#17141f;color:#fff;padding:11px 18px;font-weight:700;margin-top:14px}.ink:hover{background:#413759}.ink:disabled{background:#6a6578;cursor:default}
+select,textarea{width:100%;font:inherit;color:inherit;background:#fff;border:2px solid #17141f;border-radius:7px;padding:10px}textarea{height:92px;resize:vertical;font:400 13px/1.5 CM,monospace}
+#alltotal{font-weight:800;font-size:1.25rem;min-height:1.6em;margin-top:12px}#alllist{list-style:none;margin:6px 0 0;padding:0;columns:2;column-gap:24px;font-size:.92rem}#alllist li{display:flex;justify-content:space-between;gap:10px;break-inside:avoid;padding:3px 0;border-bottom:1px solid #ddd8e6}.go{color:#08693c}.stop{color:#b01c1c}
+.res2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:16px}#fixcard[hidden]{display:none}#verdict{font-size:2.4rem;line-height:1.1;font-weight:800}.finding{border-top:2px solid #17141f;padding:12px 0;margin-top:12px}.finding h3{font-size:1.05rem}.finding .row{display:flex;justify-content:space-between;gap:12px}.finding .score{display:block;padding:0;border:0;background:none;margin:0;font-weight:800;white-space:nowrap}.finding code{font-size:.82rem;overflow-wrap:anywhere}
+.try pre{font:400 12.5px/1.6 CM,monospace;background:#f3f0fa;border-radius:8px;padding:12px;overflow:auto;max-height:440px;margin:12px 0}.try pre span{display:block;white-space:pre}.add{background:#c5f3d9}.del{background:#ffd6d1}summary{cursor:pointer;font-weight:700}
+.eng{display:grid;grid-template-columns:repeat(3,1fr);gap:36px 34px;margin-top:38px}.eng h3{font-size:1.18rem;line-height:1.25}.eng p{margin-top:8px!important}.eng .so{color:#fff!important}.eng .alt h3{color:var(--amb)}.low{gap:44px;margin-top:20px}.tb{overflow-x:auto}table{width:100%;border-collapse:collapse;margin-top:14px}th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--ln)}th{color:var(--dim);font-weight:500}td:not(:first-child){white-space:nowrap}.yml{font:400 13px/1.65 CM,monospace;background:var(--p);border:1px solid var(--ln);border-radius:8px;padding:16px;overflow-x:auto;margin:16px 0 0}
+footer{padding-top:28px!important;padding-bottom:34px!important;color:var(--dim)}
+@media(max-width:1000px){.eng{grid-template-columns:1fr 1fr}#alllist{columns:1}}
+@media(max-width:760px){.duo,.res2,.eng{grid-template-columns:minmax(0,1fr)}.pr{grid-template-columns:minmax(0,1fr)!important}.try{padding:56px 0}.pop{padding:18px}}
+</style><body>
+<div class="w"><nav><b>tfguard</b><a href="#how">How it works</a><a href="#ms">Results</a><a href="#try">Try it</a><a href="https://github.com/chehakmiglani/tfguard">Code</a></nav>
+<div class="hero"><h1>Stop risky cloud changes <em>before</em> they go live</h1><p>tfguard reads a Terraform change, finds the route an attacker could take into Azure, and answers with a fix it has already tested.</p><a class="btn" href="#app">Review a change</a><a class="btn o" href="#how">See how it decides</a></div>
+<main class="app" id="app"><div class="side" id="side"><b>tfguard</b></div><div class="main"><div class="hd"><h2>Review queue</h2><p>Terraform changes for Azure</p></div><div class="tiles" id="tiles" aria-live="polite"></div><div class="two"><div class="box" id="list"></div><div class="box"><div class="tabs" role="tablist" id="tabs"></div><div class="way" id="way"></div><div id="pane"></div></div></div></div></main>
+<p class="fine">The five changes and the mails are examples, and tfguard doesn't send email. The code, scores and fixes come from tfguard itself.</p></div>
+<section class="comic" id="how"><svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="bg" viewBox="105 85 200 320" overflow="visible"><g stroke="#17141f" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"><path d="M120 400c-14-84 4-156 78-160s98 70 88 160z" fill="#fff"/><path d="M134 304h139M121 342h163M120 380h166" fill="none" stroke-width="15" stroke-linecap="butt"/><circle cx="208" cy="180" r="76" fill="#ff9b85"/><path d="M133 166c40-22 110-22 150 0v34c-24 18-50 14-68-4-20 20-54 22-82 6z" fill="#17141f"/><circle cx="180" cy="180" r="15" fill="#fff"/><circle cx="246" cy="178" r="15" fill="#fff"/><circle cx="189" cy="180" r="5" fill="#17141f"/><circle cx="255" cy="178" r="5" fill="#17141f"/><path d="M136 144c4-66 138-72 146-2-40-16-106-16-146 2z" fill="#8a5cff"/></g></symbol></svg><div class="w"><h2>One mistake is a problem.<br>Three together are a way in.</h2><p>Most scanners list mistakes one by one. tfguard follows the burglar. Fix any mistake and see how far the burglar gets.</p>
+<div class="strip"><article style="--b:#ffd23f" data-b="1"><svg viewBox="0 0 400 270" aria-hidden="true"><g stroke="#17141f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M210 270V34h200v236z" fill="#4d7cff"/><path d="M210 82h190M210 130h190M210 178h190M210 226h190M250 34v48M340 34v48M230 82v48M375 82v48M230 178v48M378 178v48" fill="none" stroke-width="4"/><path d="M254 270V104h100v166z" fill="#17141f"/>
+<g class="bad"><path d="M254 270V104l-46 22v144z" fill="#ffd23f"/><circle cx="220" cy="196" r="5" fill="#17141f"/><use href="#bg" x="50" y="88" width="118" height="182"/><path d="M103 160c5 9 17 9 22-1" fill="none"/></g>
+<g class="ok"><path d="M254 270V104h100v166z" fill="#3ddc91"/><rect x="286" y="180" width="38" height="30" rx="4" fill="#fff"/><path d="M294 180v-10a11 11 0 0122 0v10" fill="none"/><use href="#bg" x="50" y="88" width="118" height="182"/><path d="M103 165c5-9 17-9 22 1" fill="none"/></g><rect x="258" y="50" width="92" height="38" rx="5" fill="#fff"/></g><text x="304" y="77" text-anchor="middle" class="bad">OPEN</text><text x="304" y="77" text-anchor="middle" class="ok">SHUT</text></svg><div><h3>The burglar finds an open door</h3><p>SSH is open to the whole internet.</p><button></button></div></article><article style="--b:#ff8f7d" data-b="2"><svg viewBox="0 0 400 270" aria-hidden="true"><g stroke="#17141f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><path d="M250 226h40l12 44h-64z" fill="#fff"/><rect x="150" y="34" width="234" height="194" rx="12" fill="#17141f"/><path d="M172 66h70M172 92h120M190 118h84M190 196h110" stroke="#8d86a8" stroke-width="8" fill="none"/></g>
+<g class="bad"><rect x="180" y="134" width="192" height="42" rx="6" fill="#ff5c5c"/><text x="278" y="162" text-anchor="middle" style="font-size:19px;fill:#fff">password = ••••••</text></g><g class="ok"><rect x="180" y="134" width="192" height="42" rx="6" fill="#3ddc91"/><text x="278" y="162" text-anchor="middle" style="font-size:19px">password hidden</text></g>
+<g class="thief" stroke="#17141f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><use href="#bg" x="22" y="96" width="114" height="174"/><path class="bad" d="M74 165c5 9 17 9 22-1" fill="none"/><path class="ok" d="M74 170c5-9 17-9 22 1" fill="none"/><path d="M118 196c18 2 28-8 34-20" fill="none" stroke-width="18"/><path d="M118 196c18 2 28-8 34-20" fill="none" stroke="#fff" stroke-width="9"/><circle cx="155" cy="172" r="10" fill="#ff9b85"/></g></svg><div><h3>Then reads the password</h3><p>Someone wrote it in the code.</p><button></button></div></article><article style="--b:#7fd3ff" data-b="4"><svg viewBox="0 0 400 270" aria-hidden="true"><g stroke="#17141f" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><g class="thief"><use href="#bg" x="138" y="50" width="114" height="174"/><path class="bad" d="M190 119c5 9 17 9 22-1" fill="none"/><path class="ok" d="M190 124c5-9 17-9 22 1" fill="none"/><g class="bad"><path d="M160 64l-7-42 24 17 21-29 21 29 24-17-7 42z" fill="#ffd23f"/><path d="M240 146c22-6 34-24 38-42" fill="none" stroke-width="18"/><path d="M240 146c22-6 34-24 38-42" fill="none" stroke="#fff" stroke-width="9"/><circle cx="296" cy="56" r="21" fill="#ffd23f"/><circle cx="296" cy="56" r="7" fill="#17141f"/><path d="M292 77l-14 56M284 110l18 5M280 126l14 4" stroke-width="8" fill="none"/></g></g>
+<path d="M62 270c-42-10-38-66 8-66 2-46 66-60 92-26 34-30 92-18 100 22 32-16 72 4 70 34 30 4 30 32 10 36z" fill="#fff"/></g><text x="200" y="246" text-anchor="middle" class="bad">All of Azure</text><text x="200" y="246" text-anchor="middle" class="ok">Read only</text></svg><div><h3>And owns everything</h3><p>The server was allowed to change all of Azure.</p><button></button></div></article></div>
+<div class="score" id="score" aria-live="polite"><b></b><div><strong></strong><p></p></div></div>
+<ol class="steps"><li><b>Plan</b>Terraform plans the change without an Azure login.</li><li><b>Check</b>Five checks look for open doors, secrets and too much power.</li><li><b>Join</b>Mistakes on the same route are scored together.</li><li><b>Prove</b>Every fix is tried on a copy and scanned again.</li></ol></div></section>
+<section class="dark" id="ms"><div class="w"><h2>Tried on 154 of Microsoft's own examples</h2><p>Each bar is one public Azure quickstart folder, and its height is the risk. Point at a bar to see the folder.</p><div id="sky"></div><p id="who" aria-live="polite"></p>
+<p><strong style="color:#fff">38 of 38 fixes passed a second scan.</strong> I compared every finding with <a href="https://github.com/Azure/terraform/tree/0206a4628082679b55132736c7ffd83a4aa097b5/quickstart">Microsoft's code</a>. These are teaching samples, often left open on purpose; the danger comes when someone copies one into a real system. The other 25 folders mostly need a real Azure login. <a href="https://github.com/chehakmiglani/tfguard/blob/main/results/outside.json">Full results</a></p>
+<h3 class="sub">Running on GitHub</h3><div class="pr">
+<a href="https://github.com/chehakmiglani/tfguard/pull/1" data-run="terraform-check.yml/runs?branch=demo/safe-change" style="--c:var(--grn)"><b>Rename the resource group</b><strong>0</strong><span>Real pull request, <span class="res">approved</span> on <span class="when">25 Dec 2026</span></span></a>
+<a href="https://github.com/chehakmiglani/tfguard/pull/2" data-run="terraform-check.yml/runs?branch=demo/unsafe-change" data-block style="--c:var(--red)"><b>Open SSH and the database</b><strong>75</strong><span>Real pull request, <span class="res">stopped</span> on <span class="when">25 Dec 2026</span></span></a>
+<a href="https://github.com/chehakmiglani/tfguard/actions/workflows/ci.yml" data-run="ci.yml/runs?branch=main" style="--c:var(--grn)"><b>All tests on the main code</b><strong>✓</strong><span><span class="res">Passed</span> on <span class="when">28 Dec 2026</span></span></a></div>
+<p id="fresh">Saved results from 28 December 2026.</p></div></section>
+<section class="try" id="try"><div class="w"><h2>Don't take my word for it</h2><p>The same Python code that runs on GitHub runs here, in your browser. Nothing you enter is uploaded.</p>
+<div class="duo"><div class="pop"><h3>Test all 20 examples</h3><p>Ten are dangerous and must be stopped. Ten are safe and must pass.</p><button id="all" class="ink" disabled>Loading the checks…</button><p id="alltotal" role="status"></p><ul id="alllist"></ul></div>
+<div class="pop"><h3>Check one plan</h3><label for="example">Pick an example</label><select id="example" disabled></select><label for="own">Or paste your own plan</label><textarea id="own" spellcheck="false" autocomplete="off" placeholder="The output of: terraform show -json my.tfplan"></textarea><p class="small">It stays in this tab. A plan can contain passwords, so don't paste it anywhere you don't trust.</p><button id="run" class="ink" disabled>Check my plan</button></div></div>
+<div class="pop res2" id="result" aria-live="polite"><div><p id="verdict">Loading the checks…</p><p id="note">The first load downloads Python for the browser, about 10 MB.</p><div id="findings"></div></div><div id="fixcard" hidden><h3>The fix tfguard just wrote</h3><pre id="diff" tabindex="0"></pre><p id="fixtext" class="small"></p><details id="codecard"><summary>Original Terraform code</summary><pre id="code" tabindex="0"></pre></details></div></div></div></section>
+<section class="dark" id="hood"><div class="w"><h2>The hard parts</h2><div class="eng"><article><h3>Planning without a cloud login</h3><p>Terraform's Azure provider won't plan until it gets a login token. tfguard runs a small identity service on the same machine that hands it a worthless one. The plan is real, but the token opens nothing.</p><p class="so">No cloud password is stored in GitHub.</p></article><article><h3>Seeing links that don't exist yet</h3><p>Before deployment, most IDs are “known after apply”. tfguard follows references through variables and modules to learn which firewall rule protects which machine.</p><p class="so">An open rule on a public machine scores 80. Attached to nothing, it scores 40.</p></article><article><h3>Joining mistakes only when they connect</h3><p>An open door is joined with a password or a powerful role only when the plan shows they belong to the same machine.</p><p class="so">The first item in the report is the most dangerous route.</p></article><article><h3>Proving a fix</h3><p>A small parser changes only the lines that matter in a copy. Terraform plans the copy, and all five checks run again.</p><p class="so">A fix counts only if the problem is gone and nothing new appeared.</p></article><article><h3>Not trusting the pull request</h3><p>Names are escaped before they reach the report, and passwords are hidden in every diff. An optional AI explanation can reword a finding, but never sees the code or changes a score.</p><p class="so">Plain, testable rules decide.</p></article><article class="alt"><h3>What Microsoft's code broke in mine</h3><p>At first only 36 folders could be scanned, because each Azure provider version accepts different settings. tfguard now reads the version first and scans 129. I also fixed 3 false alarms and older files it couldn't read, with tests.</p></article></div>
+<div class="duo low"><div><h3 class="sub">Compared with Checkov</h3><div class="tb"><table><tr><th>On my 20 examples</th><th>tfguard</th><th>Checkov</th></tr><tr><td>Storage open to the public</td><td>4 of 4</td><td>4 of 4</td></tr><tr><td>SSH open to the internet</td><td>3 of 3</td><td>2 of 3</td></tr><tr><td>Database open to the internet</td><td>3 of 3</td><td>3 of 3</td></tr><tr><td>Permissions too broad</td><td>3 of 3</td><td>1 of 3</td></tr><tr><td>Password in the code</td><td>3 of 3</td><td>0 of 3</td></tr><tr><td>False alarms</td><td>0</td><td>1</td></tr></table></div><p>I wrote both the examples and the checks, so this favours tfguard. Checkov covers hundreds of other mistakes. Use both.</p></div>
+<div><h3 class="sub">Add it to your project</h3><pre class="yml" tabindex="0"># .github/workflows/terraform-check.yml
 on: pull_request
 permissions:
   contents: read
@@ -271,57 +88,50 @@ jobs:
   tfguard:
     uses: chehakmiglani/tfguard/.github/workflows/terraform-check.yml@main
     with:
-      directory: infra</pre>
-<h3 style="margin-top:28px">Limits</h3>
-<ul class="soft" style="padding-left:20px;margin:8px 0;max-width:68ch">
-<li>It covers Azure only, and five kinds of mistake.</li>
-<li>Code that reads existing Azure resources still needs a real login.</li>
-<li>A fix removes the risk, but it may also remove access that something needs. Read the diff before you use it.</li>
-<li>A password that was ever committed stays in the Git history, so change it too.</li>
-</ul>
-<p class="soft" style="margin-top:24px">Built with Python, Terraform and GitHub Actions. About 1,500 lines with no runtime dependencies, and 102 automated tests. By <a href="https://chehakmiglani.github.io/">Chehak Miglani</a>.</p>
-</section>
-</main>
+      directory: infra</pre><p>It covers Azure only, and five kinds of mistake. A fix can also remove access that something needs, so read it before you use it. If a password was ever committed, change it too.</p></div></div></div></section>
+<section class="end"><div class="w"><div class="t"><h2>Not today.</h2><p>Bring your own Terraform plan and see if anyone could climb in.</p><a class="btn" href="#own" id="goown">Test your plan</a></div>
+<svg viewBox="0 0 700 400" role="img" aria-label="A cartoon burglar with a ladder that is too short for the cloud wall"><g stroke="#17141f" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+<path d="M430 400V150h270v250z" fill="#4d7cff"/><path d="M430 212h270M430 275h270M430 338h270M520 150v62M620 150v62M475 212v63M570 212v63M660 212v63M520 275v63M620 275v63M475 338v62M570 338v62M660 338v62" fill="none" stroke-width="5"/>
+<path d="M452 150c-34-8-30-56 6-54 4-40 60-52 78-20 30-26 78-6 74 30 40-6 52 40 18 44z" fill="#fff"/><path d="M512 118v-12a22 22 0 0144 0v12" fill="none"/><rect x="502" y="112" width="64" height="38" rx="6" fill="#3ddc91"/>
+<path d="M310 400 408 236M352 400 446 248M330 368l42 0M349 336l42 0M368 304l42 0M387 272l42 0" fill="none"/>
+<path d="M120 400c-14-84 4-156 78-160s98 70 88 160z" fill="#fff"/><path d="M134 304h139M121 342h163M120 380h166" fill="none" stroke-width="15" stroke-linecap="butt"/>
+<path d="M268 290c34 10 56-6 78-34" fill="none" stroke-width="30"/><path d="M268 290c34 10 56-6 78-34" fill="none" stroke="#fff" stroke-width="16"/><circle cx="352" cy="250" r="17" fill="#ff9b85"/>
+<circle cx="208" cy="180" r="76" fill="#ff9b85"/><path d="M133 166c40-22 110-22 150 0v34c-24 18-50 14-68-4-20 20-54 22-82 6z" fill="#17141f"/><circle cx="180" cy="180" r="15" fill="#fff"/><circle cx="246" cy="178" r="15" fill="#fff"/><circle cx="187" cy="174" r="5" fill="#17141f"/><circle cx="253" cy="172" r="5" fill="#17141f"/>
+<path d="M136 144c4-66 138-72 146-2-40-16-106-16-146 2z" fill="#8a5cff"/><path d="M196 232c10-12 28-12 38-2" fill="none"/><path d="M296 128c8 12 12 18 4 24s-16-4-4-24z" fill="#8fd3ff" stroke-width="5"/>
+<path d="M60 400c-20-60 20-84 44-78 34 6 40 50 28 78z" fill="#b98a4e"/><path d="M84 322c-8-14 2-22 14-20s18 12 8 22" fill="#b98a4e"/></g></svg></div></section>
+<footer class="w">Built with Python, Terraform and GitHub Actions: about 1,500 lines, no runtime dependencies and 103 automated tests. By <a href="https://chehakmiglani.github.io/">Chehak Miglani</a>.</footer>
 <script src="https://cdn.jsdelivr.net/pyodide/v0.29.3/full/pyodide.js" integrity="sha384-Hcsv6LxK5rH9vVB+a/+cLJZR3kIIM2Y851r6waxy+9JInvSROiD1bTMk748pYdat" crossorigin="anonymous"></script>
 <script>
-const $ = id => document.getElementById(id);
-const el = (tag, text, cls) => { const e = document.createElement(tag); e.textContent = text ?? ""; if (cls) e.className = cls; return e; };
-let py, data;
-
-// The change at the top. Terraform planned every mix of mistakes in advance; the checks run here on those plans.
-const switches = [...document.querySelectorAll("#switches input")];
-let last = null;
-function inspect() {
-  const mask = switches.reduce((sum, b) => sum + (b.checked ? +b.value : 0), 0), change = data.changes[mask];
-  let out = change.out, foot = "Saved result. The live check is still loading.";
-  if (py) {
-    try {
-      const from = performance.now(); out = check(change.plan, change.source);
-      foot = `Checked just now in your browser in ${Math.max(1, Math.round(performance.now() - from))} ms, by the project's own Python code.`;
-    } catch (error) { console.error(error); foot = "Saved result. The live check could not run."; }
-  }
-  const stop = out.result === "block", word = stop ? "Stopped" : "Approved", tone = stop ? "stop" : "go";
-  $("m-subject").textContent = `${word}: Add a web server`;
-  $("m-stamp").textContent = word; $("m-stamp").className = "stamp " + tone;
-  if (last !== null && last !== mask) { void $("m-stamp").offsetWidth; $("m-stamp").classList.add("hit"); }
-  last = mask;
-  $("m-score").textContent = out.highest_score; $("m-score").parentNode.className = "mail-score " + tone;
-  $("m-why").textContent = stop ? out.items[0].summary : "No problems found by the five checks. This change can be merged.";
-  $("m-list").replaceChildren(...out.items.filter(i => i.kind === "finding").map(i => { const li = el("li"); li.append(el("span", i.title), el("b", i.score)); return li; }));
-  $("m-fix").hidden = !change.fix;
-  if (change.fix) {
-    const f = change.fix;
-    $("m-tested").textContent = `tfguard wrote a fix and scanned it again: ${f.passed} of ${f.tried} ${f.tried > 1 ? "problems" : "problem"} gone, risk ${f.score_after}.`;
-    paint($("m-diff"), out.diff);
-  }
-  $("m-foot").textContent = foot;
-  document.querySelectorAll("#plan [data-need]").forEach(e => e.classList.toggle("on", !!(mask & e.dataset.need)));
-  const reached = { server: (mask & 3) === 3 || (mask & 5) === 5, azure: (mask & 5) === 5, database: !!(mask & 8) || (mask & 5) === 5 };
-  document.querySelectorAll("#plan [data-hit]").forEach(e => e.classList.toggle("hit", reached[e.dataset.hit]));
-  $("plan-risk").textContent = `${out.highest_score} of 100`; $("plan-word").textContent = word;
-}
-switches.forEach(b => b.onchange = () => data && inspect());
-$("m-apply").onclick = () => { switches.forEach(b => b.checked = false); inspect(); $("mail").scrollIntoView({ block: "nearest" }); switches[0].focus({ preventScroll: true }); };
+const $=i=>document.getElementById(i),el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+const B=[1,8,2,4],K={1:[/source_address_prefix /,"SSH is open to the whole internet",'source_address_prefix = "VirtualNetwork"',"Open SSH"],2:[/^  admin_password/,"The login password is in the code","admin_password = var.web_admin_password","Password in code"],4:[/role_definition_name/,"The server may change anything in Azure",'role_definition_name = "Reader"',"Too much power"],8:[/"azurerm_mssql_firewall_rule"/,"Every address on earth can reach the database","Remove this firewall rule","Open database"]};
+const L=[7,8,0,1,4].map((s,i)=>({s,m:s,t:["Add a web server","Let the report tool read orders","Add a server for the shop","Open SSH to test from home","Let the server run backups"][i]}));
+let py,data,C,cur=0,tab=0,view=0;const out=x=>C[x].out,stop=x=>out(x).result==="block",sc=x=>out(x).highest_score,bits=x=>B.filter(b=>x&b),lines=x=>C[x].source["main.tf"].replace(/"Example-Passw0rd[^"]*"/g,'"••••••••••"').split("\n");
+const I=['<path d="M2 9l2-6h8l2 6v4H2zM2 9h4l1 2h2l1-2h4"/>','<path d="M8 1l6 2v5c0 4-3 6-6 7-3-1-6-3-6-7V3z"/>','<path d="M2 8l4 4 8-9"/>'];
+const act=(t,f,c)=>{const b=el("button",t,c);b.onclick=f;return b};
+function fix(b,on){const q=L[cur];q.m=on?q.m|b:q.m&~b;draw()}
+function mail(P,q){const s=stop(q.m),n=bits(q.m);P.append(el("h3",(s?"Stopped: ":"Approved: ")+q.t),el("p","From tfguard to the author","by"),el("p",s?out(q.m).items[0].summary:q.s?"I checked your fixed code from the start. All five checks passed and the route is gone. You can merge.":"All five checks passed. I found nothing an attacker could use, so you can merge."));
+ if(q.s){const u=el("ul"),T=lines(q.m);for(const b of bits(q.s)){const li=el("li",null,q.m&b?"":"f");li.append(el("span",q.m&b?"line "+(T.findIndex(l=>K[b][0].test(l))+1):"fixed","m"),el("span",K[b][1]));u.append(li)}P.append(u)}
+ const a=el("div",null,"act");if(n.length){P.append(el("p",`I tested ${n.length>1?"the "+n.length+" fixes":"a fix"} on a copy. The risk drops from ${sc(q.m)} to ${C[q.m].fix.score_after}.`));a.append(act(n.length>1?`Accept all ${n.length} fixes`:"Accept the fix",()=>{q.m=0;draw()},"btn"),act("Review the code",()=>{tab=1;draw()},"btn o"))}else if(q.s)a.append(act("Put the mistakes back",()=>{q.m=q.s;draw()},"btn o"));P.append(a)}
+function code(P,q){const T=lines(q.m),d=el("div",null,"cd"),row=(n,t,c)=>{const r=el("div",null,c);r.append(el("i",n),el("span",t));return r};if(!q.s){P.append(el("p","Nothing to fix. These are the lines that decide it:"));P.lastChild.style.marginBottom="12px"}
+ for(const b of q.s?[1,2,4,8].filter(b=>q.s&b):[1,2,4]){const i=T.findIndex(l=>K[b][0].test(l)),on=q.m&b;if(i<0)d.append(row("−","The firewall rule is gone","k"));else{let h=i;while(h>0&&!/^resource/.test(T[h]))h--;if(b===8)for(let x=i;x<T.length&&T[x];x++)d.append(row(x+1,T[x],"b"));else{d.append(row(h+1,T[h]));if(i-h>2)d.append(row("",(b===1?"    ":"  ")+"…","gap"));if(i-h>1)d.append(row(i,T[i-1]));d.append(row(i+1,T[i],on?"b":"k"))}}
+  if(on)d.append(row("+",(b===1?"    ":b===8?"":"  ")+K[b][2],"k"));if(q.s){const n=el("div",null,"nt");n.append(el("span",on?K[b][1]:"Fixed"),act(on?"Accept fix":"Undo",()=>fix(b,!on),on?"":"u"));d.append(n)}else d.append(row(""," "))}P.append(d)}
+function draw(){const q=L[cur],s=L.filter(x=>stop(x.m)).length;const fixed=L.reduce((a,x)=>a+bits(x.s).length-bits(x.m).length,0),tot=L.reduce((a,x)=>a+bits(x.s).length,0);
+ $("tiles").replaceChildren(...[[s,"stopped"],[L.length-s,"approved"],[Math.max(...L.map(x=>sc(x.m))),"highest risk of 100"],[fixed+" of "+tot,"fixes accepted"]].map(([a,b])=>{const d=el("div");d.append(el("b",a),b);return d}));
+ [...$("side").querySelectorAll("button")].forEach(x=>x.remove());["All changes","Stopped","Approved"].forEach((t,i)=>{const b=act("",()=>{view=i;const f=L.findIndex(x=>!i||stop(x.m)===(i===1));if(f>=0&&i&&stop(L[cur].m)!==(i===1))cur=f;draw()});b.innerHTML=`<svg viewBox="0 0 16 16" aria-hidden="true">${I[i]}</svg>`;b.append(t,el("span",[L.length,s,L.length-s][i]));b.setAttribute("aria-pressed",view===i);$("side").append(b)});
+ $("side").querySelector(".chk")?.remove();const H=el("div",null,"chk");H.append(el("p","Found by check"));[["Open SSH",1],["Open database",8],["Passwords",2],["Permissions",4],["Public storage",0]].forEach(([t,b])=>{const d=el("div");d.append(el("span",t),el("span",L.filter(x=>x.m&b).length));H.append(d)});$("side").append(H);
+ $("list").replaceChildren(...L.map((x,i)=>{const S=stop(x.m),b=act("",()=>{cur=i;draw()});b.style.setProperty("--c",S?"var(--red)":"var(--grn)");b.setAttribute("aria-pressed",i===cur);b.hidden=view&&S!==(view===1);if(b.hidden)b.style.display="none";const v=el("span",null,"sev");bits(x.m).forEach(k=>v.append(el("i",K[k][3])));if(!x.m)v.append(el("i","No problems","g"));v.style.flexWrap="wrap";b.append(el("b",x.t),el("span",sc(x.m),"sc"),v,el("small",S?"Stopped":"Approved"));return b}));if(view&&![...$("list").children].some(x=>!x.hidden))$("list").append(Object.assign(el("p","Nothing here. Every change is approved."),{style:"padding:14px"}));
+ $("tabs").replaceChildren(...["Mail","Code review"].map((t,i)=>{const b=act(t,()=>{tab=i;draw()});b.setAttribute("role","tab");b.setAttribute("aria-selected",tab===i);return b}));
+ let live=!!(q.m&9);const W=$("way"),add=(t,d,l,on)=>{const e=el("div",t,on?"on":"");e.style.setProperty("--d",d);e.style.setProperty("--l",l);W.append(e)};W.replaceChildren();const R="var(--red)",G="var(--grn)",N="#474d5a";add("Internet","#fff",N,1);let go=true;
+ for(const b of q.s?bits(q.s):[1,2,4]){const on=!!(q.m&b);if(b===1||b===8)go=on;else if(!(q.s&9)||!(q.m&9))go=false;add(on?K[b][3]:{1:"SSH closed",8:"Database closed",2:"Password hidden",4:"Read only"}[b],on?R:G,go?R:N,on)}go=go&&live;add(go?(q.m&4?"Whole Azure taken":q.s&8?"Orders exposed":"Server exposed"):"Your Azure, safe from this route",go?R:G,go?R:N,1);
+ const P=$("pane");P.replaceChildren();(tab?code:mail)(P,q)}
+let cm=7;const SAY={1:[["The burglar finds an open door","SSH is open to the whole internet."],["The door is shut","SSH now works only from inside the network."]],2:[["Then reads the password","Someone wrote it in the code."],["The password is hidden","It isn't written in the code any more."],["The burglar never gets here","But the password is still in the code."]],4:[["And owns everything","The server was allowed to change all of Azure."],["Nothing to take over","The server can only read now."],["The burglar never gets here","But the server still has too much power."]]};function comic(){const s=stop(cm);document.querySelectorAll(".strip article").forEach(a=>{const b=+a.dataset.b,on=cm&b,t=a.querySelector("button");a.classList.toggle("fixed",!on);const w=SAY[b][!on?1:b>1&&!(cm&1)?2:0];a.querySelector("h3").textContent=w[0];a.querySelector("p").textContent=w[1];a.classList.toggle("gone",b>1&&!(cm&1));t.textContent=on?"Fix this mistake":"Put it back";t.setAttribute("aria-label",t.textContent+": "+K[b][1]);t.onclick=()=>{cm^=b;comic()}});
+ const e=$("score");e.classList.toggle("safe",!s);e.firstChild.textContent=sc(cm);e.querySelector("strong").textContent=!cm?"Approved. The burglar goes home.":!(cm&1)?"Still stopped. The door is shut, but a big mistake is left.":cm===7?"Stopped. The burglar can take everything.":"Stopped. The burglar can still get to the door.";e.querySelector("p").textContent=cm?out(cm).items[0].summary:"All five checks passed, so this change can be merged."}
+const ready=fetch("data.json").then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(d=>{data=d;C=d.changes;const ms=d.outside;draw();comic();
+ const N={ssh_open:"SSH open to the internet",database_public:"database open to the internet",broad_permissions:"far too much power",secret_in_code:"password or secret in the code",storage_public:"storage could become public"},V=[...ms].sort((a,b)=>(b[1]??-1)-(a[1]??-1)),show=(b,r)=>{$("sky").querySelectorAll("[aria-pressed=true]").forEach(x=>x.setAttribute("aria-pressed",false));b.setAttribute("aria-pressed",true);$("who").textContent=r[0]+": "+(r[1]==null?"could not be scanned":r[1]?`risk ${r[1]}, ${r[2].map(c=>N[c]||c.replace(/_/g," ")).join(" and ")}`:"nothing found")};
+ V.forEach(r=>{const b=el("button");b.style.setProperty("--h",r[1]==null?"2px":Math.max(r[1],3)+"%");b.style.setProperty("--c",r[1]==null?"#565d6b":r[1]>=60?"var(--red)":r[1]?"var(--amb)":"var(--grn)");b.tabIndex=r[1]?0:-1;b.setAttribute("aria-label",r[0]+", risk "+(r[1]??"unknown"));b.onmouseenter=b.onfocus=b.onclick=()=>show(b,r);$("sky").append(b)});$("sky").append(el("hr"),el("em","stopped from 60"));
+ $("who").textContent=`${V.filter(r=>r[1]!=null).length} of ${V.length} folders could be scanned. ${V.filter(r=>r[1]>=60).length} would have been stopped.`});
+ready.catch(e=>{console.error(e);$("pane").append(el("p","The saved results could not load. Check your connection and reload the page."))});
+$("goown").onclick=e=>{e.preventDefault();$("own").scrollIntoView({block:"center"});$("own").focus({preventScroll:true})};
 const paint = (box, diff) => box.replaceChildren(...diff.split("\n").map(line => el("span", line || " ", /^\+(?!\+\+)/.test(line) ? "add" : /^-(?!--)/.test(line) ? "del" : "")));
 
 const title = name => { const t = name.split("/")[1].slice(3).replaceAll("_", " ").replace(/\b(ssh|sql|vm|https|db)\b/g, s => s.toUpperCase()); return t[0].toUpperCase() + t.slice(1); };
@@ -334,15 +144,14 @@ function check(plan, source) {
 
 function show(out) {
   const blocked = out.result === "block";
-  $("verdict").textContent = blocked ? "Blocked" : "Passed";
+  $("verdict").textContent = blocked ? "Stopped" : "Approved";
   $("verdict").className = blocked ? "stop" : "go";
   $("note").textContent = `Highest risk ${out.highest_score} of 100. The limit is ${out.threshold}.` + (out.items.length ? "" : " No problems found by the five checks.");
   $("findings").replaceChildren(...out.items.map(i => {
-    const box = el("div", "", "finding"), row = el("div", "", "row"), bar = el("div", "", "bar" + (i.score >= out.threshold ? " over" : "")), fill = el("i");
+    const box = el("div", "", "finding"), row = el("div", "", "row");
     row.append(el("h3", i.title), el("span", `${i.score} ${i.level}`, "score"));
-    fill.style.width = i.score + "%"; bar.append(fill);
     const where = el("p"); i.resources.forEach((r, n) => { if (n) where.append(", "); where.append(el("code", r)); });
-    box.append(row, bar, el("p", i.summary), where);
+    box.append(row, el("p", i.summary), where);
     if (i.advice) box.append(el("p", "Fix: " + i.advice));
     return box;
   }));
@@ -357,13 +166,12 @@ function example() {
     paint($("diff"), out.diff);
     $("fixtext").textContent = `Second scan: ${f.passed} of ${f.tried} problems gone, highest risk now ${f.score_after}. That result is saved from the last full test, because Terraform itself can't run in a browser.`;
   }
-  $("codecard").hidden = false;
-  $("code").textContent = Object.entries(e.source).map(([n, t]) => `# ${n}\n${t}`).join("\n");
+    $("code").textContent = Object.entries(e.source).map(([n, t]) => `# ${n}\n${t}`).join("\n");
 }
 
 $("example").onchange = example;
 $("run").onclick = () => {
-  $("fixcard").hidden = $("codecard").hidden = true;
+  $("fixcard").hidden = true;
   try { show(check($("own").value)); }
   catch (error) {
     $("verdict").textContent = "Could not read that plan"; $("verdict").className = "stop";
@@ -383,7 +191,7 @@ $("all").onclick = async () => {
     try { blocked = check(e.plan, e.source).result === "block"; } catch (error) { console.error(error); }
     ms += performance.now() - from;
     const ok = blocked === name.startsWith("unsafe/"), row = el("li", title(name)); right += ok;
-    row.append(el("strong", (blocked === null ? "Error" : blocked ? "Blocked" : "Passed") + (ok ? " ✓" : " ✗ wrong"), ok ? "go" : "stop"));
+    row.append(el("strong", (blocked === null ? "Error" : blocked ? "Stopped" : "Approved") + (ok ? " ✓" : " ✗ wrong"), ok ? "go" : "stop"));
     $("alllist").append(row);
   }
   $("alltotal").textContent = `${right} of ${names.length} correct in ${(ms / 1000).toFixed(1)} seconds`;
@@ -397,14 +205,11 @@ Promise.all([...document.querySelectorAll("[data-run]")].map(async row => {
   if (!reply.ok) throw Error(reply.status);
   const run = (await reply.json()).workflow_runs[0], good = run.conclusion === ("block" in row.dataset ? "failure" : "success");
   return () => {
-    const [, result, when, proof] = row.cells;
-    if (!good) { result.textContent = "Unexpected: " + run.conclusion; result.className = "stop"; }
-    when.textContent = new Date(run.updated_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
-    if (run.html_url.startsWith("https://github.com/chehakmiglani/tfguard/")) proof.firstChild.href = run.html_url;
+    const result = row.querySelector(".res");
+    if (!good) result.textContent = "unexpected result: " + run.conclusion;
+    row.querySelector(".when").textContent = new Date(run.updated_at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
   };
-})).then(updates => { updates.forEach(u => u()); $("fresh").textContent = "Read from GitHub just now, when you opened this page."; }).catch(console.warn);
-
-const ready = fetch("data.json").then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(d => { data = d; inspect(); });
+})).then(updates => { updates.forEach(u => u()); $("fresh").textContent = "Dates and results read from GitHub just now."; }).catch(console.warn);
 
 async function start() {
   try {
@@ -456,12 +261,10 @@ def run(plan_text, source_json):
     example();
     $("example").disabled = $("run").disabled = $("all").disabled = false;
     $("all").textContent = "Run the test";
-    inspect();
   } catch (error) {
     $("all").textContent = "The checks could not load"; $("verdict").textContent = "The demo could not load"; $("verdict").className = "stop";
     $("note").textContent = "Check your connection and reload the page. The code and saved results are on GitHub."; console.error(error);
   }
 }
 start();
-</script>
-</html>
+</script></body></html>
